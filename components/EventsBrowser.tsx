@@ -147,11 +147,15 @@ export default function EventsBrowser({
             </div>
           ) : (
             !eventListingsUnavailable && (
-              <p className="empty">
-                {events.length
-                  ? 'No upcoming events match these filters. Try another combo.'
-                  : 'No upcoming events have been published by organizers yet.'}
-              </p>
+              <div className="empty">
+                <h3>{mode !== 'All' || where !== 'All' ? 'No matching events' : 'No upcoming events yet'}</h3>
+                {mode !== 'All' || where !== 'All' ? (
+                  <button type="button" className="btn btn--outline" onClick={() => {
+                    setMode('All');
+                    setWhere('All');
+                  }}>Clear filters</button>
+                ) : <Link href="/noticeboard" className="btn btn--outline">Visit the noticeboard ↗</Link>}
+              </div>
             )
           )}
         </>

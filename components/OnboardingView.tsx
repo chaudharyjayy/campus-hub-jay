@@ -104,13 +104,13 @@ export default function OnboardingView({ currentUser }: Props) {
   return (
     <div style={{ maxWidth: 640, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div
-        className="card"
+        className="card setup-panel"
         style={{
           padding: '28px 24px',
-          border: '2px solid #111',
+          border: '1px solid var(--rule)',
           borderRadius: 4,
-          backgroundColor: '#FFFFFF',
-          boxShadow: '4px 4px 0 #111',
+          backgroundColor: 'var(--card)',
+          boxShadow: 'none',
           display: 'flex',
           flexDirection: 'column',
           gap: 20,
@@ -121,8 +121,8 @@ export default function OnboardingView({ currentUser }: Props) {
             style={{
               display: 'inline-block',
               padding: '4px 10px',
-              backgroundColor: '#FFE14D',
-              border: '1.5px solid #111',
+              backgroundColor: 'var(--tint)',
+              border: '1px solid var(--rule)',
               borderRadius: 4,
               fontSize: 12,
               fontWeight: 800,
@@ -132,8 +132,8 @@ export default function OnboardingView({ currentUser }: Props) {
           >
             👋 Welcome to CampusHub!
           </div>
-          <h1 style={{ margin: 0, fontSize: 24, fontWeight: 900 }}>Set up your student profile</h1>
-          <p style={{ margin: '6px 0 0 0', fontSize: 14, color: '#555', lineHeight: 1.5 }}>
+          <h2 style={{ margin: 0, fontSize: 24, fontWeight: 900 }}>Set up your student profile</h2>
+          <p style={{ margin: '6px 0 0 0', fontSize: 14, color: 'var(--muted)', lineHeight: 1.5 }}>
             Help fellow ADYPU students and mentors find you for projects, hackathons, and study groups.
           </p>
         </div>
@@ -142,10 +142,10 @@ export default function OnboardingView({ currentUser }: Props) {
           <div
             style={{
               padding: 12,
-              backgroundColor: '#FEE2E2',
-              border: '2px solid #111',
+              backgroundColor: 'var(--error-bg)',
+              border: '1px solid var(--rule)',
               borderRadius: 4,
-              color: '#991B1B',
+              color: 'var(--negative)',
               fontSize: 13,
               fontWeight: 700,
             }}
@@ -215,13 +215,13 @@ export default function OnboardingView({ currentUser }: Props) {
                   style={{
                     padding: '6px 12px',
                     borderRadius: 4,
-                    border: '1.5px solid #111',
+                    border: '1px solid var(--rule)',
                     fontSize: 12,
                     fontWeight: 700,
                     cursor: 'pointer',
-                    backgroundColor: selected ? '#2B50FF' : '#F6F1E7',
-                    color: selected ? '#FFFFFF' : '#111111',
-                    boxShadow: selected ? '2px 2px 0 #111' : 'none',
+                    backgroundColor: selected ? 'var(--electric-blue)' : 'var(--canvas)',
+                    color: selected ? '#FFFFFF' : 'var(--ink)',
+                    boxShadow: selected ? '2px 2px 0 var(--ink)' : 'none',
                     transition: 'all 0.1s ease',
                   }}
                 >
@@ -247,8 +247,8 @@ export default function OnboardingView({ currentUser }: Props) {
                     gap: 10,
                     padding: '8px 12px',
                     borderRadius: 4,
-                    border: '1.5px solid #111',
-                    backgroundColor: checked ? '#FEF08A' : '#FAF8F5',
+                    border: '1px solid var(--rule)',
+                    backgroundColor: checked ? 'var(--tint)' : 'var(--canvas)',
                     cursor: 'pointer',
                     fontWeight: 700,
                     fontSize: 13,
@@ -280,7 +280,7 @@ export default function OnboardingView({ currentUser }: Props) {
             onChange={(e) => setGithubUsername(e.target.value)}
             placeholder="e.g. aditya-dev"
           />
-          <span style={{ fontSize: 11, color: '#666' }}>
+          <span style={{ fontSize: 11, color: 'var(--muted)' }}>
             We use this to display your public repositories and open-source contributions.
           </span>
         </div>
@@ -291,7 +291,7 @@ export default function OnboardingView({ currentUser }: Props) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderTop: '2px solid #111',
+            borderTop: '1px solid var(--rule)',
             paddingTop: 16,
             marginTop: 8,
           }}
@@ -303,7 +303,7 @@ export default function OnboardingView({ currentUser }: Props) {
             style={{
               background: 'none',
               border: 'none',
-              color: '#666',
+              color: 'var(--muted)',
               fontSize: 13,
               fontWeight: 700,
               textDecoration: 'underline',

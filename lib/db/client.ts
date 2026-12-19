@@ -5,7 +5,6 @@ import {
   firestoreAddDoc,
   firestoreDeleteDoc,
   firestoreGetDoc,
-  firestoreListCollection,
   firestoreQuery,
   firestoreSetDoc,
   isFirestoreAvailable,
@@ -69,8 +68,7 @@ export type DbSingleQueryBuilder<Row> = PromiseLike<DbSingleResponse<Row>> & {
 };
 
 export async function isFirestoreConfigured(): Promise<boolean> {
-  const idToken = await getSessionIdToken();
-  return isFirestoreAvailable(idToken);
+  return isFirestoreAvailable();
 }
 
 /**
@@ -138,6 +136,7 @@ function matchesFilter(item: Record<string, unknown>, filter: FirestoreFilter): 
 function createTypedQueryBuilder<T extends TableName>(
   table: T,
   idToken: string | null,
+  user: CurrentUser | null,
 ): DbQueryBuilder<
   DbTables[T]['Row'] & Record<string, unknown>,
   DbTables[T]['Insert'],
@@ -147,6 +146,7 @@ function createTypedQueryBuilder<T extends TableName>(
   type InsertRow = DbTables[T]['Insert'];
   type UpdateRow = DbTables[T]['Update'];
 
+  const moderated = ['projects', 'project_comments', 'forum_posts', 'forum_answers'].includes(table);
   const filters: FirestoreFilter[] = [];
   const orConditions: string[] = [];
   let orderBy: { column: string; ascending: boolean } | undefined;
@@ -160,12 +160,12 @@ function createTypedQueryBuilder<T extends TableName>(
   let conflictKey: string | undefined;
 
   async function execute(): Promise<DbListResponse<Row>> {
-    const available = await isFirestoreAvailable(idToken);
+    const available = await isFirestoreAvailable();
     if (!available) {
       return {
-        data: mode === 'select' ? [] : null,
-        count: 0,
-        error: mode === 'select' ? null : { message: 'Firestore database is not provisioned yet.' },
+        data: null,
+        count: null,
+        error: { message: 'Firestore is unavailable.' },
       };
     }
 
@@ -177,6 +177,7 @@ function createTypedQueryBuilder<T extends TableName>(
 
         for (const rawItem of items) {
           const item = { ...(rawItem as Record<string, unknown>) };
+          if (moderated && mode === 'insert') item.is_hidden ??= false;
           if (!item.created_at) item.created_at = nowIso;
           if (!item.updated_at && table !== 'event_registrations' && table !== 'event_certificates') {
             item.updated_at = nowIso;
@@ -258,6 +259,9 @@ function createTypedQueryBuilder<T extends TableName>(
   }
 
   async function fetchMatchingRows(): Promise<Record<string, unknown>[]> {
+    if (!user && ['profiles', 'event_teams', 'event_team_members', 'team_invitations',
+      'event_attendance', 'project_bookmarks', 'project_collaborations', 'opportunity_bookmarks',
+      'mentorship_sessions', 'notifications', 'notification_preferences'].includes(table)) return [];
     // Fast-path 1: Direct document lookup by 'id' == value
     const idFilter = filters.find(
       (f) => f.column === 'id' && f.op === '==' && typeof f.value === 'string' && f.value.trim(),
@@ -326,32 +330,27 @@ function createTypedQueryBuilder<T extends TableName>(
       }
     }
 
-    const hasClientOnlyOps =
-      orConditions.length > 0 ||
-      filters.some((f) => f.op === 'ilike' || f.op === 'like' || f.op === 'contains' || f.op === 'not-null');
-
-    let rows: Record<string, unknown>[];
-    if (hasClientOnlyOps) {
-      const all = await firestoreListCollection(table, idToken);
-      rows = all.filter((item) => filters.every((f) => matchesFilter(item, f)));
-      for (const cond of orConditions) {
-        const branches = parseOrCondition(cond);
-        if (branches.length) {
-          rows = rows.filter((item) => branches.some((b) => matchesFilter(item, b)));
-        }
+    const scoped = [...filters];
+    if (user?.role !== 'organizer') {
+      if (moderated && !scoped.some(f => f.column === 'is_hidden')) {
+        scoped.push({ column: 'is_hidden', op: '==', value: false });
       }
-      if (orderBy) {
-        rows.sort((a, b) => {
-          const aVal = a[orderBy!.column];
-          const bVal = b[orderBy!.column];
-          if (aVal === bVal) return 0;
-          if (aVal === undefined || aVal === null) return 1;
-          if (bVal === undefined || bVal === null) return -1;
-          return orderBy!.ascending ? (aVal < bVal ? -1 : 1) : aVal > bVal ? -1 : 1;
-        });
+      if (table === 'mentor_profiles' && !scoped.some(f => f.column === 'status' ||
+          (f.column === 'user_id' && f.op === '==' && f.value === user?.id))) {
+        scoped.push({ column: 'status', op: '==', value: 'approved' });
       }
-    } else {
-      rows = await firestoreQuery(table, filters, orderBy, rangeVal ? undefined : limitVal, idToken);
+      if (table === 'profiles' && !scoped.some(f => f.column === 'is_profile_private')) {
+        scoped.push({ column: 'is_profile_private', op: '==', value: false });
+      }
+      if (table === 'event_catalog' && !scoped.some(f => f.column === 'is_published')) {
+        scoped.push({ column: 'is_published', op: '==', value: true });
+      }
+    }
+    const serverLimit = rangeVal || orConditions.length ? undefined : limitVal;
+    let rows = await firestoreQuery(table, scoped, orderBy, serverLimit, idToken);
+    for (const cond of orConditions) {
+      const branches = parseOrCondition(cond);
+      if (branches.length) rows = rows.filter(item => branches.some(b => matchesFilter(item, b)));
     }
     return rows;
   }
@@ -491,54 +490,16 @@ async function handleRpc<K extends RpcName>(
   currentUser: CurrentUser | null,
   idToken: string | null,
 ): Promise<{ data: RpcFunctions[K]['Returns'] | null; error: DbError | null }> {
-  const available = await isFirestoreAvailable(idToken);
+  const available = await isFirestoreAvailable();
 
+  if (!available) return { data: null, error: { message: 'Firestore is unavailable.', status: 503 } };
   switch (fn) {
     case 'get_event_registration_statuses': {
       const { p_event_ids } = args as RpcFunctions['get_event_registration_statuses']['Args'];
-      let catalogRows: Record<string, unknown>[] = [];
-      let regRows: Record<string, unknown>[] = [];
-      if (available) {
-        try {
-          catalogRows = await firestoreListCollection('event_catalog', idToken);
-        } catch {
-          catalogRows = [];
-        }
-        try {
-          regRows = await firestoreListCollection('event_registrations', idToken);
-        } catch {
-          regRows = [];
-        }
-      }
-
-      // If currentUser is signed in, check direct doc lookup in case collection listing was restricted
-      if (currentUser && available) {
-        await Promise.all(
-          p_event_ids.map(async (eventId) => {
-            const alreadyInRegs = regRows.some(
-              (r) => r.event_id === eventId && r.user_id === currentUser.id,
-            );
-            if (!alreadyInRegs) {
-              try {
-                const regDoc = await firestoreGetDoc(
-                  'event_registrations',
-                  `${eventId}__${currentUser.id}`,
-                  idToken,
-                );
-                if (regDoc && regDoc.id) {
-                  regRows.push({
-                    id: regDoc.id,
-                    event_id: eventId,
-                    user_id: currentUser.id,
-                  });
-                }
-              } catch {
-                // Ignore direct doc lookup error
-              }
-            }
-          }),
-        );
-      }
+      const [catalogRows, regRows] = await Promise.all([
+        firestoreQuery('event_catalog', [{ column: 'is_published', op: '==', value: true }], undefined, undefined, idToken),
+        firestoreQuery('event_registrations', [{ column: 'event_id', op: 'in', value: p_event_ids }], undefined, undefined, idToken),
+      ]);
 
       const nowIso = new Date().toISOString().slice(0, 10);
 
@@ -551,7 +512,7 @@ async function handleRpc<K extends RpcName>(
         const eventRegs = regRows.filter((r) => r.event_id === eventId);
         const isRegistered = Boolean(currentUser && eventRegs.some((r) => r.user_id === currentUser.id));
         const seatsLeft = Math.max(0, capacity - eventRegs.length);
-        const registrationOpen = deadline >= nowIso && seatsLeft > 0;
+        const registrationOpen = Boolean(fromDb) && deadline >= nowIso && seatsLeft > 0;
         return {
           event_id: eventId,
           capacity,
@@ -568,39 +529,14 @@ async function handleRpc<K extends RpcName>(
     case 'register_for_event': {
       if (!currentUser) return { data: null, error: { message: 'Sign in required.', status: 401 } };
       const { p_event_id } = args as RpcFunctions['register_for_event']['Args'];
-      let catalogRows: Record<string, unknown>[] = [];
-      try {
-        catalogRows = available
-          ? await firestoreQuery('event_catalog', [{ column: 'id', op: '==', value: p_event_id }], undefined, 1, idToken)
-          : [];
-      } catch {
-        // Fall back to empty array if Firestore query fails
-        catalogRows = [];
-      }
-      const eventDoc = catalogRows[0];
-      const capacity = Number(eventDoc?.capacity ?? 50);
-      const deadline = String(eventDoc?.registration_deadline ?? '2099-12-31');
-
-      if (!available) {
-        return {
-          data: [{ result: 'registered', seats_left: Math.max(0, capacity - 1), capacity, registration_deadline: deadline }] as RpcFunctions[K]['Returns'],
-          error: null,
-        };
-      }
-
-      let existing: Record<string, unknown>[] = [];
-      try {
-        existing = await firestoreQuery(
-          'event_registrations',
-          [{ column: 'event_id', op: '==', value: p_event_id }],
-          undefined,
-          undefined,
-          idToken,
-        );
-      } catch {
-        // Fall back to empty array if Firestore query fails
-        existing = [];
-      }
+      const eventDoc = await firestoreGetDoc('event_catalog', p_event_id, idToken);
+      if (!eventDoc?.is_published) return { data: null, error: { message: 'Event unavailable.', status: 404 } };
+      const capacity = Number(eventDoc.capacity ?? 50);
+      const deadline = String(eventDoc.registration_deadline ?? '2099-12-31');
+      const existing = await firestoreQuery(
+        'event_registrations', [{ column: 'event_id', op: '==', value: p_event_id }],
+        undefined, undefined, idToken,
+      );
 
       // Check if user is already registered (either query match or direct document get)
       let alreadyRegistered = existing.some((r) => r.user_id === currentUser.id);
@@ -675,13 +611,8 @@ async function handleRpc<K extends RpcName>(
     case 'cancel_event_registration': {
       if (!currentUser) return { data: null, error: { message: 'Sign in required.', status: 401 } };
       const { p_event_id } = args as RpcFunctions['cancel_event_registration']['Args'];
-      if (available) {
-        try {
-          await firestoreDeleteDoc('event_registrations', `${p_event_id}__${currentUser.id}`, idToken);
-        } catch {
-          // Firestore delete failed, but cancellation still "succeeds" from user perspective
-        }
-      }
+      const result = await firestoreDeleteDoc('event_registrations', `${p_event_id}__${currentUser.id}`, idToken);
+      if (!result.ok) return { data: null, error: { message: 'Unable to cancel registration.', status: 500 } };
       return { data: true as RpcFunctions[K]['Returns'], error: null };
     }
 
@@ -697,80 +628,77 @@ async function handleRpc<K extends RpcName>(
       const extraEmails = (p_member_emails ?? []).map((e) => e.trim().toLowerCase()).filter(Boolean);
       const emails = [...new Set([leaderEmail, ...extraEmails])];
 
-      if (available) {
-        const regDoc = await firestoreGetDoc('event_registrations', `${p_event_id}__${currentUser.id}`, idToken);
-        if (!regDoc) {
+      const regDoc = await firestoreGetDoc('event_registrations', `${p_event_id}__${currentUser.id}`, idToken);
+      if (!regDoc) {
+        return {
+          data: null,
+          error: {
+            message: 'Register for this event first before forming a team.',
+            code: 'NOT_REGISTERED',
+            status: 403,
+          },
+        };
+      }
+
+      for (const email of emails) {
+        const existingMember = await firestoreGetDoc(
+          'event_team_members',
+          `${p_event_id}__${email}`,
+          idToken,
+        );
+        if (existingMember) {
           return {
             data: null,
             error: {
-              message: 'Register for this event first before forming a team.',
-              code: 'NOT_REGISTERED',
-              status: 403,
+              message: email === leaderEmail
+                ? 'You are already a member of a team for this event.'
+                : `${email} is already on a team for this event.`,
+              code: '23505',
+              status: 409,
             },
           };
-        }
-
-        for (const email of emails) {
-          const existingMember = await firestoreGetDoc(
-            'event_team_members',
-            `${p_event_id}__${email}`,
-            idToken,
-          );
-          if (existingMember) {
-            return {
-              data: null,
-              error: {
-                message: email === leaderEmail
-                  ? 'You are already a member of a team for this event.'
-                  : `${email} is already on a team for this event.`,
-                code: '23505',
-                status: 409,
-              },
-            };
-          }
         }
       }
 
       const teamId = randomUUID();
-      if (available) {
-        const nowIso = new Date().toISOString();
-        await firestoreSetDoc(
-          'event_teams',
-          teamId,
+      const nowIso = new Date().toISOString();
+      const teamWrite = await firestoreSetDoc(
+        'event_teams',
+        teamId,
+        {
+          id: teamId,
+          event_id: p_event_id,
+          name: cleanName,
+          leader_id: currentUser.id,
+          leader_email: leaderEmail,
+          created_at: nowIso,
+        },
+        idToken,
+        false,
+      );
+      if (!teamWrite.ok) return { data: null, error: { message: 'Unable to save team.', status: 500 } };
+      for (const email of emails) {
+        const memberId = `${p_event_id}__${email}`;
+        const memberWrite = await firestoreSetDoc(
+          'event_team_members',
+          memberId,
           {
-            id: teamId,
+            id: memberId,
             event_id: p_event_id,
-            name: cleanName,
-            leader_id: currentUser.id,
-            leader_email: leaderEmail,
+            team_id: teamId,
+            member_email: email,
+            email_key: email,
             created_at: nowIso,
           },
           idToken,
           false,
         );
-        for (const email of emails) {
-          const memberId = `${p_event_id}__${email}`;
-          await firestoreSetDoc(
-            'event_team_members',
-            memberId,
-            {
-              id: memberId,
-              event_id: p_event_id,
-              team_id: teamId,
-              member_email: email,
-              email_key: email,
-              created_at: nowIso,
-            },
-            idToken,
-            false,
-          );
-        }
+        if (!memberWrite.ok) return { data: null, error: { message: 'Team created but membership could not be saved.', status: 500 } };
       }
       return { data: teamId as RpcFunctions[K]['Returns'], error: null };
     }
 
     case 'verify_certificate': {
-      if (!available) return { data: [] as RpcFunctions[K]['Returns'], error: null };
       const { p_certificate_id } = args as RpcFunctions['verify_certificate']['Args'];
       let certs: Record<string, unknown>[] = [];
       try {
@@ -788,13 +716,8 @@ async function handleRpc<K extends RpcName>(
       const cert = certs[0];
       let profiles: Record<string, unknown>[] = [];
       try {
-        profiles = await firestoreQuery(
-          'profiles',
-          [{ column: 'id', op: '==', value: cert.user_id }],
-          undefined,
-          1,
-          idToken,
-        );
+        const profile = currentUser && await firestoreGetDoc('profiles', String(cert.user_id), idToken);
+        if (profile) profiles = [profile];
       } catch {
         // Fall back to empty profiles array
         profiles = [];
@@ -803,7 +726,7 @@ async function handleRpc<K extends RpcName>(
       try {
         catalogDocs = await firestoreQuery(
           'event_catalog',
-          [{ column: 'id', op: '==', value: cert.event_id }],
+          [{ column: 'id', op: '==', value: cert.event_id }, { column: 'is_published', op: '==', value: true }],
           undefined,
           1,
           idToken,
@@ -823,11 +746,6 @@ async function handleRpc<K extends RpcName>(
         }] as RpcFunctions[K]['Returns'],
         error: null,
       };
-    }
-
-    case 'get_leaderboard':
-    case 'get_user_leaderboard_position': {
-      return { data: [] as RpcFunctions[K]['Returns'], error: null };
     }
 
     case 'fork_user':
@@ -850,8 +768,8 @@ export async function createDbClient() {
       },
       updateUser: async (attrs: { data?: Record<string, unknown> }): Promise<{ error: DbError | null }> => {
         if (!currentUser || !attrs?.data) return { error: null };
-        const available = await isFirestoreAvailable(idToken);
-        if (!available) return { error: null };
+        const available = await isFirestoreAvailable();
+        if (!available) return { error: { message: 'Firestore is unavailable.' } };
         const res = await firestoreSetDoc(
           'profiles',
           currentUser.id,
@@ -864,7 +782,7 @@ export async function createDbClient() {
       exchangeCodeForSession: async (): Promise<{ error: DbError | null }> => ({ error: null }),
     },
 
-    from: <T extends TableName>(table: T) => createTypedQueryBuilder(table, idToken),
+    from: <T extends TableName>(table: T) => createTypedQueryBuilder(table, idToken, currentUser),
 
     rpc: <K extends RpcName>(fn: K, args: RpcFunctions[K]['Args']) => handleRpc(fn, args, currentUser, idToken),
   };

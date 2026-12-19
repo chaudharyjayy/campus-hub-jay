@@ -301,48 +301,13 @@ export default function CommunityView({ initialPosts, currentUser }: Props) {
   return (
     <div className="community-view" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Community Primary Tabs */}
-      <div
-        className="segmented"
-        role="tablist"
-        aria-label="Community categories"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          border: '1px solid var(--border)',
-          borderRadius: 12,
-          padding: 4,
-          background: 'var(--panel)',
-          gap: 4,
-        }}
-      >
-        {TABS.map((tab) => {
-          const active = activeTab === tab.type;
-          return (
-            <button
-              key={tab.type}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => {
-                setActiveTab(tab.type);
-                setShowComposer(false);
-              }}
-              style={{
-                padding: '10px 16px',
-                fontWeight: active ? 700 : 500,
-                fontSize: 14,
-                borderRadius: 8,
-                border: 'none',
-                background: active ? 'var(--ink)' : 'transparent',
-                color: active ? 'var(--canvas)' : 'var(--ink)',
-                cursor: 'pointer',
-                transition: 'all 120ms ease',
-              }}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+      <div className="section-switch" role="group" aria-label="Community categories">
+        {TABS.map(tab => (
+          <button key={tab.type} type="button" aria-pressed={activeTab === tab.type}
+            onClick={() => { setActiveTab(tab.type); setShowComposer(false); }}>
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {/* Action / Search / Tag Bar */}
@@ -483,23 +448,18 @@ export default function CommunityView({ initialPosts, currentUser }: Props) {
       {/* Posts List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         {filteredPosts.length === 0 ? (
-          <Card className="card" style={{ padding: 32, textAlign: 'center' }}>
-            <h3 style={{ margin: '0 0 6px 0' }}>No {activeTab}s found</h3>
-            <p style={{ margin: 0, opacity: 0.8 }}>
-              {search || selectedTag !== 'All'
-                ? `No ${activeTab}s matching "${selectedTag}"${search ? ` and search "${search}"` : ''}.`
-                : `Be the first to start a ${activeTab} in this category!`}
-            </p>
-            {selectedTag !== 'All' && (
-              <div style={{ marginTop: 12 }}>
-                <button
-                  type="button"
-                  className="btn btn--outline"
-                  onClick={() => setSelectedTag('All')}
-                >
-                  Show all tags
-                </button>
-              </div>
+          <Card className="empty">
+            <h3>No {activeTab}s found</h3>
+            {search || selectedTag !== 'All' ? (
+              <>
+                <p>Try another keyword or show all tags.</p>
+                <button className="btn btn--outline" type="button" onClick={() => {
+                  setSearch('');
+                  setSelectedTag('All');
+                }}>Clear filters</button>
+              </>
+            ) : (
+              <p>{activeTab === 'announcement' ? 'Campus updates will appear here.' : 'Start the conversation with your classmates.'}</p>
             )}
           </Card>
         ) : (
@@ -511,13 +471,13 @@ export default function CommunityView({ initialPosts, currentUser }: Props) {
             return (
               <article
                 key={post.id}
-                className="card"
+                className="card community-post" data-campus-reveal=""
                 style={{
                   padding: '18px 20px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 12,
-                  border: post.acceptedAnswerId ? '2px solid #16a34a' : '1px solid var(--border)',
+                  border: post.acceptedAnswerId ? '2px solid var(--positive)' : 'var(--border)',
                   background: 'var(--card)',
                 }}
               >
@@ -528,7 +488,7 @@ export default function CommunityView({ initialPosts, currentUser }: Props) {
                       style={{
                         background: 'var(--panel)',
                         color: 'var(--ink)',
-                        border: '1px solid var(--border)',
+                        border: 'var(--border)',
                         borderRadius: 6,
                         padding: '2px 8px',
                         fontSize: 11,
@@ -542,9 +502,9 @@ export default function CommunityView({ initialPosts, currentUser }: Props) {
                     {post.acceptedAnswerId && (
                       <span
                         style={{
-                          background: '#dcfce7',
-                          color: '#15803d',
-                          border: '1px solid #86efac',
+                          background: 'var(--success-bg)',
+                          color: 'var(--positive)',
+                          border: '1px solid var(--success-bg)',
                           borderRadius: 999,
                           padding: '2px 8px',
                           fontSize: 11,
@@ -566,7 +526,7 @@ export default function CommunityView({ initialPosts, currentUser }: Props) {
                         type="button"
                         onClick={() => handleDeletePost(post.id)}
                         className="btn btn--ghost"
-                        style={{ fontSize: 11, padding: '2px 8px', minHeight: 28, color: '#dc2626' }}
+                        style={{ fontSize: 11, padding: '2px 8px', minHeight: 28, color: 'var(--negative)' }}
                       >
                         Delete
                       </button>
@@ -614,7 +574,7 @@ export default function CommunityView({ initialPosts, currentUser }: Props) {
                           padding: '2px 8px',
                           borderRadius: 6,
                           background: 'var(--panel)',
-                          border: '1px solid var(--border)',
+                          border: 'var(--border)',
                           color: 'var(--ink)',
                           cursor: 'pointer',
                           fontWeight: 500,
@@ -633,7 +593,7 @@ export default function CommunityView({ initialPosts, currentUser }: Props) {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    borderTop: '1px solid var(--border-color, #e5e7eb)',
+                    borderTop: '1px solid var(--border-color, var(--rule))',
                     paddingTop: 12,
                     marginTop: 4,
                   }}
@@ -701,7 +661,7 @@ export default function CommunityView({ initialPosts, currentUser }: Props) {
                       gap: 14,
                       marginTop: 10,
                       padding: 16,
-                      background: '#f9fafb',
+                      background: 'var(--canvas)',
                       borderRadius: 8,
                       border: '1.5px solid var(--ink)',
                     }}
@@ -721,8 +681,8 @@ export default function CommunityView({ initialPosts, currentUser }: Props) {
                           style={{
                             padding: 14,
                             borderRadius: 6,
-                            background: answer.isAccepted ? '#f0fdf4' : '#ffffff',
-                            border: answer.isAccepted ? '2px solid #16a34a' : '1px solid #d1d5db',
+                            background: answer.isAccepted ? 'var(--success-bg)' : '#ffffff',
+                            border: answer.isAccepted ? '2px solid var(--positive)' : '1px solid var(--rule)',
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 8,
@@ -739,11 +699,11 @@ export default function CommunityView({ initialPosts, currentUser }: Props) {
                                   style={{
                                     fontSize: 11,
                                     fontWeight: 800,
-                                    color: '#15803d',
-                                    background: '#dcfce7',
+                                    color: 'var(--positive)',
+                                    background: 'var(--success-bg)',
                                     padding: '2px 8px',
                                     borderRadius: 999,
-                                    border: '1px solid #86efac',
+                                    border: '1px solid var(--success-bg)',
                                   }}
                                 >
                                   ✓ Accepted Answer
@@ -757,7 +717,7 @@ export default function CommunityView({ initialPosts, currentUser }: Props) {
                                   type="button"
                                   onClick={() => handleAcceptAnswer(post.id, answer.id)}
                                   className="btn btn--outline"
-                                  style={{ fontSize: 11, padding: '2px 8px', minHeight: 28, color: '#15803d' }}
+                                  style={{ fontSize: 11, padding: '2px 8px', minHeight: 28, color: 'var(--positive)' }}
                                   title="Mark as accepted solution"
                                 >
                                   ✓ Accept solution

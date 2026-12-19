@@ -18,10 +18,10 @@ export default async function ProjectsPage() {
       <PageHero
         tag="Build · Ship · Collaborate"
         before="Student "
-        highlight="Project Showcase"
-        sub="Discover what UGSOT students are engineering. Check out live demos, open-source repos, and team up on new builds."
+        highlight="projects"
+        sub="Explore student work, try live demos and find collaborators for your next build."
       />
-      <div style={{ marginTop: 24 }}>
+      <div>
         <ProjectList initialProjects={initialProjects} currentUser={currentUser} />
       </div>
     </main>

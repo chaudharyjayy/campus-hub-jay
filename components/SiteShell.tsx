@@ -40,7 +40,7 @@ export default function SiteShell({ children, currentUser }: Props) {
           >
             {children}
           </div>
-          {!immersive && <SiteFooter />}
+          {showAppShell && <SiteFooter />}
         </div>
       </div>
       <SvgDefs />

@@ -36,15 +36,15 @@ export default async function LeaderboardPage() {
         tag="Compete · Contribute · Level Up"
         before="Campus "
         highlight="Leaderboard"
-        sub="Earn points and badges by attending events, publishing student projects, answering community questions, and mentoring peers."
+        sub="Earn points for event registration, projects, community answers and code reviews. Private attendance and mentoring sessions are excluded."
       />
-      <div style={{ marginTop: 24 }}>
+      <div>
         <LeaderboardView
           initialEntries={initialEntries}
           initialUserPosition={initialUserPosition}
           currentUserId={currentUser?.id || null}
           isOrganizer={currentUser?.role === 'organizer'}
-          pointRules={pointRules}
+          pointRules={pointRules.filter(rule => !['event_attended', 'mentorship_mentor_completed', 'mentorship_mentee_completed'].includes(rule.actionKey))}
         />
       </div>
     </main>

@@ -2,6 +2,7 @@ export type CurrentUser = {
   id: string;
   name: string;
   email: string;
+  emailVerified?: boolean;
   role: 'student' | 'organizer';
   githubUsername?: string | null;
   skills?: string[];

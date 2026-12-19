@@ -17,7 +17,7 @@ const ShaderMount = dynamic(
 const fluidShader = `#version 300 es
 precision mediump float;
 
-uniform float u_time;
+uniform highp float u_time;
 uniform vec2 u_resolution;
 uniform vec2 u_pointer;
 
@@ -97,7 +97,12 @@ export default function HeroFluid({ children }: { children: ReactNode }) {
 
     const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
     const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
-    shaderRef.current?.paperShaderMount?.setUniforms({ u_pointer: [x, 1 - y] });
+    const shader = shaderRef.current?.paperShaderMount;
+    if (!shader) return;
+    const pointer = [x, 1 - y];
+    event.currentTarget.style.setProperty('--shine-x', x * 100 + '%');
+    event.currentTarget.style.setProperty('--shine-y', y * 100 + '%');
+    shader.setUniforms({ u_pointer: pointer });
   };
 
   const resetPointer = () => {

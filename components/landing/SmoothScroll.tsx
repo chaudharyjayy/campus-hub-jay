@@ -2,13 +2,15 @@
 
 import type { ReactNode } from 'react';
 import { useEffect } from 'react';
+import useReducedMotion from '@/components/effects/useReducedMotion';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
 import { LANDING_CONFIG } from './landing.config';
 
 export default function SmoothScroll({ children }: { children: ReactNode }) {
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
-    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reducedMotion) return;
     const lenis = new Lenis({
       autoRaf: false,
       anchors: true,
@@ -22,7 +24,7 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     gsap.ticker.lagSmoothing(0);
 
     const syncTicker = () => {
-      const shouldRun = !document.hidden && !motionPreference.matches;
+      const shouldRun = !document.hidden;
       if (shouldRun && !tickerActive) {
         lenis.start();
         gsap.ticker.add(tick);
@@ -37,12 +39,10 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     };
 
     document.addEventListener('visibilitychange', syncTicker);
-    motionPreference.addEventListener('change', syncTicker);
     syncTicker();
 
     return () => {
       document.removeEventListener('visibilitychange', syncTicker);
-      motionPreference.removeEventListener('change', syncTicker);
       if (tickerActive) gsap.ticker.remove(tick);
       removeScrollListener();
       lenis.destroy();
@@ -51,7 +51,7 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
         LANDING_CONFIG.smoothScroll.restoreLagAdjustedFps,
       );
     };
-  }, []);
+  }, [reducedMotion]);
 
   return children;
 }

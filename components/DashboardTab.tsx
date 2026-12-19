@@ -17,10 +17,10 @@ type Props = {
 
 const BADGE_CONFIG: Record<string, { icon: string; bg: string; text: string; desc: string }> = {
   'First Event': { icon: '🌱', bg: 'rgba(56, 189, 248, 0.12)', text: '#0284c7', desc: 'Registered or attended your first campus event' },
-  'Hackathon Hero': { icon: '🚀', bg: 'rgba(239, 68, 68, 0.12)', text: '#dc2626', desc: 'Joined or created 3+ hackathon teams' },
+  'Hackathon Hero': { icon: '🚀', bg: 'rgba(239, 68, 68, 0.12)', text: 'var(--negative)', desc: 'Joined or created 3+ hackathon teams' },
   'Problem Solver': { icon: '💡', bg: 'rgba(234, 179, 8, 0.12)', text: '#ca8a04', desc: '5+ accepted community answers helping peers' },
   'Builder': { icon: '🛠️', bg: 'rgba(168, 85, 247, 0.12)', text: '#9333ea', desc: 'Published 3+ student projects to the showcase' },
-  'Mentor': { icon: '🎓', bg: 'rgba(34, 197, 94, 0.12)', text: '#16a34a', desc: 'Completed 5+ 1:1 mentorship or review sessions' },
+  'Mentor': { icon: '🎓', bg: 'rgba(34, 197, 94, 0.12)', text: 'var(--positive)', desc: 'Completed 5+ 1:1 mentorship or review sessions' },
   'Top 10 This Month': { icon: '🏆', bg: 'rgba(245, 158, 11, 0.15)', text: '#d97706', desc: 'Ranked in the top 10 on the campus leaderboard' },
 };
 
@@ -70,7 +70,7 @@ export default function DashboardTab({
           gap: 12,
           padding: '16px 20px',
           backgroundColor: 'var(--card)',
-          border: '1px solid var(--border)',
+          border: 'var(--border)',
           borderRadius: 14,
           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
         }}
@@ -105,9 +105,9 @@ export default function DashboardTab({
 
       {/* Primary Metrics Grid */}
       <div
-        style={{
+        className="metric-grid" style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',
           gap: 12,
         }}
       >
@@ -145,7 +145,7 @@ export default function DashboardTab({
             color: 'var(--ink)',
           }}
         >
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--negative)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Dev Streak
           </div>
           <div style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}>{stats.streakDays} Days</div>
@@ -162,7 +162,7 @@ export default function DashboardTab({
             color: 'var(--ink)',
           }}
         >
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#2563eb', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--electric-blue)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Projects Posted
           </div>
           <div style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}>{stats.projectsCount}</div>
@@ -179,7 +179,7 @@ export default function DashboardTab({
             color: 'var(--ink)',
           }}
         >
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#059669', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--positive)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Events Attended
           </div>
           <div style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}>
@@ -192,7 +192,7 @@ export default function DashboardTab({
         {/* Certificates Earned */}
         <div
           style={{
-            border: '1px solid var(--border)',
+            border: 'var(--border)',
             borderRadius: 12,
             padding: '16px 18px',
             backgroundColor: 'var(--card)',
@@ -226,7 +226,7 @@ export default function DashboardTab({
         {/* Mentorship Completed */}
         <div
           style={{
-            border: '1px solid var(--border)',
+            border: 'var(--border)',
             borderRadius: 12,
             padding: '16px 18px',
             backgroundColor: 'var(--card)',
@@ -244,7 +244,7 @@ export default function DashboardTab({
       {/* Badges Earned Section */}
       <div
         style={{
-          border: '1px solid var(--border)',
+          border: 'var(--border)',
           borderRadius: 14,
           padding: 20,
           backgroundColor: 'var(--card)',
@@ -265,7 +265,7 @@ export default function DashboardTab({
               backgroundColor: 'var(--panel)',
               padding: '4px 10px',
               borderRadius: 20,
-              border: '1px solid var(--border)',
+              border: 'var(--border)',
               color: 'var(--ink)',
             }}
           >
@@ -274,7 +274,7 @@ export default function DashboardTab({
         </div>
 
         {stats.badges && stats.badges.length > 0 ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 10 }}>
             {stats.badges.map((badgeName) => {
               const info = BADGE_CONFIG[badgeName] || {
                 icon: '⭐',
@@ -291,7 +291,7 @@ export default function DashboardTab({
                     gap: 12,
                     padding: '12px 14px',
                     borderRadius: 10,
-                    border: '1px solid var(--border)',
+                    border: 'var(--border)',
                     backgroundColor: info.bg,
                   }}
                 >
@@ -324,7 +324,7 @@ export default function DashboardTab({
       {/* Monthly Activity SVG Chart */}
       <div
         style={{
-          border: '1px solid var(--border)',
+          border: 'var(--border)',
           borderRadius: 14,
           padding: 20,
           backgroundColor: 'var(--card)',
@@ -399,7 +399,7 @@ export default function DashboardTab({
       {/* GitHub Integration Section */}
       <div
         style={{
-          border: '1px solid var(--border)',
+          border: 'var(--border)',
           borderRadius: 14,
           padding: 20,
           backgroundColor: 'var(--card)',
@@ -423,28 +423,28 @@ export default function DashboardTab({
         {stats.githubData ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {stats.githubData.error ? (
-              <p style={{ margin: 0, color: '#dc2626', fontSize: 13 }}>{stats.githubData.error}</p>
+              <p style={{ margin: 0, color: 'var(--negative)', fontSize: 13 }}>{stats.githubData.error}</p>
             ) : (
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 130px), 1fr))',
                   gap: 10,
                 }}
               >
-                <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 14, background: 'var(--panel)' }}>
+                <div style={{ border: 'var(--border)', borderRadius: 10, padding: 14, background: 'var(--panel)' }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.04em' }}>PUBLIC REPOS</div>
                   <div style={{ fontSize: 24, fontWeight: 800, marginTop: 4 }}>{stats.githubData.publicRepos}</div>
                 </div>
-                <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 14, background: 'var(--panel)' }}>
+                <div style={{ border: 'var(--border)', borderRadius: 10, padding: 14, background: 'var(--panel)' }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.04em' }}>FOLLOWERS</div>
                   <div style={{ fontSize: 24, fontWeight: 800, marginTop: 4 }}>{stats.githubData.followers}</div>
                 </div>
-                <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 14, background: 'var(--panel)' }}>
+                <div style={{ border: 'var(--border)', borderRadius: 10, padding: 14, background: 'var(--panel)' }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.04em' }}>RECENT COMMITS</div>
                   <div style={{ fontSize: 24, fontWeight: 800, marginTop: 4 }}>{stats.githubData.recentCommits}</div>
                 </div>
-                <div style={{ border: '1px solid var(--border)', borderRadius: 10, padding: 14, background: 'var(--panel)' }}>
+                <div style={{ border: 'var(--border)', borderRadius: 10, padding: 14, background: 'var(--panel)' }}>
                   <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', letterSpacing: '0.04em' }}>PUBLIC EVENTS</div>
                   <div style={{ fontSize: 24, fontWeight: 800, marginTop: 4 }}>{stats.githubData.recentEventsCount}</div>
                 </div>
@@ -466,7 +466,7 @@ export default function DashboardTab({
             onChange={(e) => setGhInput(e.target.value)}
             style={{
               padding: '9px 14px',
-              border: '1px solid var(--border)',
+              border: 'var(--border)',
               borderRadius: 8,
               fontSize: 13,
               width: 260,
@@ -491,14 +491,14 @@ export default function DashboardTab({
           >
             {savingGh ? 'Saving...' : 'Link GitHub'}
           </button>
-          {ghMsg && <span style={{ fontSize: 12, fontWeight: 600, color: '#16a34a' }}>{ghMsg}</span>}
+          {ghMsg && <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--positive)' }}>{ghMsg}</span>}
         </form>
       </div>
 
       {/* Skills Radar / Tags Cloud */}
       <div
         style={{
-          border: '1px solid var(--border)',
+          border: 'var(--border)',
           borderRadius: 14,
           padding: 20,
           backgroundColor: 'var(--card)',
@@ -514,7 +514,7 @@ export default function DashboardTab({
                 style={{
                   padding: '6px 14px',
                   backgroundColor: 'var(--panel)',
-                  border: '1px solid var(--border)',
+                  border: 'var(--border)',
                   borderRadius: 8,
                   fontWeight: 600,
                   fontSize: 13,
@@ -539,10 +539,10 @@ export default function DashboardTab({
           display: 'none',
         }}
       >
-        <div style={{ padding: 24, fontFamily: 'sans-serif', color: '#1a1a1a' }}>
-          <header style={{ borderBottom: '2px solid #1a1a1a', paddingBottom: 16, marginBottom: 20 }}>
+        <div style={{ padding: 24, fontFamily: 'sans-serif', color: 'var(--ink)' }}>
+          <header style={{ borderBottom: '1px solid var(--rule)', paddingBottom: 16, marginBottom: 20 }}>
             <h1 style={{ margin: '0 0 4px 0', fontSize: 26, fontWeight: 800 }}>{student.name}</h1>
-            <p style={{ margin: '0 0 8px 0', fontSize: 14, color: '#444' }}>
+            <p style={{ margin: '0 0 8px 0', fontSize: 14, color: 'var(--muted)' }}>
               {student.branch} · {student.year} · ADYPU UGSOT · @{student.handle}
             </p>
             <p style={{ margin: 0, fontSize: 13, lineHeight: 1.4 }}>{student.bio}</p>

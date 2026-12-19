@@ -355,46 +355,9 @@ export async function updateUserProfile(data: {
     updatePayload.course_year = data.courseYear.trim() || null;
   }
 
-  // Also sync to auth user metadata so it persists even if DB schema cache is refreshing
-  try {
-    await supabase.auth.updateUser({
-      data: {
-        ...(updatePayload.github_username !== undefined ? { github_username: updatePayload.github_username } : {}),
-        ...(updatePayload.full_name ? { full_name: updatePayload.full_name } : {}),
-        ...(updatePayload.bio !== undefined ? { bio: updatePayload.bio } : {}),
-        ...(updatePayload.skills ? { skills: updatePayload.skills } : {}),
-      },
-    });
-  } catch {
-    // Continue if metadata sync is not supported by current session
-  }
-
-  // Notice: Role is STRICTLY OMITTED so user cannot update role!
-  const { error } = await supabase
-    .from('profiles')
-    .update(updatePayload)
-    .eq('id', currentUser.id);
-
-  if (error) {
-    // If the database column is missing from an unapplied migration, fallback to updating core fields
-    if (error.message.includes('column') || error.message.includes('schema cache')) {
-      const fallbackPayload: { full_name?: string; updated_at: string } = {
-        updated_at: new Date().toISOString(),
-      };
-      if (updatePayload.full_name) fallbackPayload.full_name = updatePayload.full_name;
-
-      const { error: fallbackError } = await supabase
-        .from('profiles')
-        .update(fallbackPayload)
-        .eq('id', currentUser.id);
-
-      if (fallbackError) {
-        throw new Error(`Failed to update profile: ${fallbackError.message}`);
-      }
-      return;
-    }
-    throw new Error(`Failed to update profile: ${error.message}`);
-  }
+  // The Firebase adapter writes directly to the profile document.
+  const { error } = await supabase.auth.updateUser({ data: updatePayload });
+  if (error) throw new Error('Unable to save profile changes.');
 }
 
 /**
@@ -434,7 +397,7 @@ export async function getPublicStudents(): Promise<Student[]> {
     const { data } = await supabase
       .from('profiles')
       .select('id, full_name, email, course_year, bio, skills, github_username, is_profile_private, looking_for_team')
-      .neq('is_profile_private', true);
+      .eq('is_profile_private', false);
 
     const dbStudents: Student[] = (data ?? []).map((p) => {
       const handle = p.email ? p.email.split('@')[0] : p.id.slice(0, 8);

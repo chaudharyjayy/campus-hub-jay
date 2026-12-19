@@ -187,6 +187,15 @@
   width: 22px;
 }
 
+.menuToggle, .menuDashboard { display: none }
+
+.account {
+  display: flex;
+  justify-self: end;
+  align-items: center;
+  gap: 10px;
+}
+
 .navigation {
   display: flex;
   align-items: center;
@@ -197,7 +206,7 @@
   position: relative;
   padding: 8px 0;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   text-decoration: none;
   transition: color 160ms ease;
@@ -292,7 +301,7 @@
 .visualLabel,
 .visualCard > p,
 .clock {
-  font: 500 11px/1.5 var(--font-jetbrains-mono), monospace;
+  font: 500 12px/1.5 var(--font-jetbrains-mono), monospace;
   letter-spacing: 0.045em;
 }
 
@@ -491,8 +500,8 @@
 }
 
 .visualCard > p {
-  color: var(--muted);
-  font-size: 10px;
+  color: var(--ink);
+  font-size: 12px;
 }
 
 .visualCard strong {
@@ -522,7 +531,7 @@
   padding: 14px 20px;
   background: var(--electric-blue);
   color: #fff;
-  font: 500 11px/1.4 var(--font-jetbrains-mono), monospace;
+  font: 500 12px/1.4 var(--font-jetbrains-mono), monospace;
   letter-spacing: 0.08em;
   text-align: center;
   text-transform: uppercase;
@@ -569,7 +578,7 @@
 .statementText {
   max-width: 1000px;
   margin-top: 28px;
-  color: rgba(245, 243, 237, 0.7);
+  color: var(--canvas);
   font: 500 clamp(28px, 4.5vw, 62px)/1.12 var(--font-space-grotesk), sans-serif;
   letter-spacing: -0.045em;
 }
@@ -591,7 +600,8 @@
 .section {
   width: min(100%, 1440px);
   margin: 0 auto;
-  padding: clamp(74px, 9vw, 124px) clamp(20px, 5vw, 72px);
+  scroll-margin-top: 76px;
+  padding: clamp(60px, 6vw, 90px) clamp(20px, 5vw, 72px);
 }
 
 .sectionHeading {
@@ -631,7 +641,7 @@
   border-bottom: 1px solid var(--line);
   color: var(--ink);
   text-decoration: none;
-  transition: background-color 160ms ease, padding 160ms ease;
+  transition: background-color 180ms ease, box-shadow 180ms ease;
 }
 
 .destinationCard + .destinationCard {
@@ -639,10 +649,10 @@
   border-left: 1px solid var(--line);
 }
 
-.destinationCard:hover {
-  padding-right: 16px;
-  padding-left: 16px;
-  background: color-mix(in srgb, var(--stone) 44%, transparent);
+.destinationCard:is(:hover, :focus-visible) {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--mint) 24%, transparent);
+  box-shadow: inset 0 -3px var(--electric-blue);
 }
 
 .destinationNumber {
@@ -658,7 +668,7 @@
   transition: transform 160ms ease;
 }
 
-.destinationCard:hover .destinationArrow {
+.destinationCard:is(:hover, :focus-visible) .destinationArrow {
   transform: translate(3px, -3px);
 }
 
@@ -708,21 +718,22 @@
   transition: translate 180ms ease;
 }
 
-.showcaseCard:hover {
+.showcaseCard:is(:hover, :focus-visible) {
   translate: 0 -4px;
 }
 
-.showcaseBlue {
+.showcaseBlue, .showcaseBlue:hover {
   background: var(--electric-blue);
   color: #fff;
 }
 
-.showcaseInk {
+.showcaseInk, .showcaseInk:hover {
   background: var(--ink);
   color: var(--canvas);
 }
 
-.showcaseMint {
+.showcaseMint, .showcaseMint:hover {
+  color: var(--ink);
   background: var(--mint);
 }
 
@@ -730,7 +741,7 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  opacity: 0.78;
+  opacity: 1;
   text-transform: uppercase;
 }
 
@@ -797,15 +808,15 @@
   padding: 5px 9px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  color: var(--muted);
-  font-size: 10px;
+  color: var(--ink);
+  font-size: 12px;
 }
 
 .showcaseCopy {
   display: grid;
   gap: 8px;
   margin-top: auto;
-  padding-right: 12px;
+  padding-right: 22px;
 }
 
 .showcaseCopy strong {
@@ -815,9 +826,9 @@
 
 .showcaseCopy > span {
   max-width: 360px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.55;
-  opacity: 0.78;
+  opacity: 1;
 }
 
 .showcaseArrow {
@@ -846,7 +857,7 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 10px;
-  color: rgba(25, 27, 34, 0.68);
+  color: var(--ink);
 }
 
 .noticeboard h2 {
@@ -867,18 +878,21 @@
   padding: 3px 7px;
   border: 1px solid rgba(25, 27, 34, 0.48);
   border-radius: 999px;
-  font: 500 9px/1.4 var(--font-jetbrains-mono), monospace;
+  font: 500 12px/1.4 var(--font-jetbrains-mono), monospace;
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
 
 .noticeboardEvents {
   display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: 16px;
 }
 
 .noticeboardEvent {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 45%);
   align-items: center;
   gap: 14px;
   padding: 15px 0;
@@ -887,7 +901,7 @@
 
 .noticeboardEventCopy > p {
   margin-bottom: 5px;
-  font: 500 9px/1.4 var(--font-jetbrains-mono), monospace;
+  font: 500 12px/1.4 var(--font-jetbrains-mono), monospace;
   letter-spacing: 0.06em;
   opacity: 0.7;
   text-transform: uppercase;
@@ -916,14 +930,31 @@
 
 .noticeboardEventMeta > time,
 .noticeboardEventMeta > span:last-child {
-  font: 500 9px/1.4 var(--font-jetbrains-mono), monospace;
+  font: 500 12px/1.4 var(--font-jetbrains-mono), monospace;
 }
 
 .noticeboardMessage {
-  padding: 18px 0;
-  border-top: 1px solid rgba(25, 27, 34, 0.24);
-  color: rgba(25, 27, 34, 0.68);
-  font-size: 13px;
+  padding: 20px;
+  border: 1px solid #ffffff80;
+  border-radius: 14px;
+  background: #ffffff5c;
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 2px #ffffff80, 0 8px 24px #191b2210;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.noticeboardMessage strong {
+  display: block;
+  margin-bottom: 6px;
+  font: 600 21px/1.15 var(--font-space-grotesk), sans-serif;
+  letter-spacing: -.035em;
+}
+
+.noticeboardMessage a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .noticeboardLink {
@@ -999,6 +1030,9 @@
     padding-left: 24px;
   }
 
+  .navigation { gap: 14px }
+  .navigation a { font-size: 13px }
+  .account .signIn { padding: 0 12px }
   .hero {
     min-height: 0;
     grid-template-columns: minmax(0, 1fr) minmax(300px, 0.82fr);
@@ -1044,47 +1078,58 @@
 
 @media (max-width: 700px) {
   .headerInner {
-    min-height: 88px;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2px 12px;
-    padding: 8px 16px;
+    min-height: 64px;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 8px;
+    padding: 8px 14px;
   }
 
-  .brand {
+  .menuToggle {
+    display: grid;
+    place-items: center;
+    grid-column: 3;
     grid-row: 1;
-    grid-column: 1;
+    width: 42px;
+    height: 42px;
+    border: 1px solid currentColor;
+    color: inherit;
+    background: transparent;
+    border-radius: 50%;
   }
 
   .navigation {
-    grid-row: 2;
+    display: none;
     grid-column: 1 / -1;
-    justify-content: space-between;
-    gap: 12px;
+    grid-row: 2;
+    gap: 0;
+    padding: 4px 0 8px;
   }
+
+  .menuToggle[aria-expanded="true"] + .navigation { display: grid }
 
   .navigation a {
-    padding: 5px 0;
-    font-size: 12px;
+    padding: 13px 8px;
+    font-size: 15px;
   }
 
-  .signIn {
+  .headerInner > .signIn, .account {
     grid-row: 1;
     grid-column: 2;
-    min-height: 38px;
-    padding: 0 18px;
-    font-size: 12px;
   }
+
+  .signIn { padding: 0 15px }
 
   .hero {
     grid-template-columns: minmax(0, 1fr);
     gap: 38px;
-    padding: 148px 20px 48px;
+    padding: 112px 20px 48px;
   }
 
   .heroCopy {
     max-width: 600px;
   }
 
+  .heroActions > a { padding-inline: 15px; gap: 8px }
   .hero h1 {
     max-width: 620px;
     margin: 20px 0 16px;
@@ -1097,9 +1142,13 @@
   }
 
   .signalBar {
-    flex-wrap: wrap;
-    gap: 8px 14px;
-    font-size: 9px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 5px;
+    padding: 14px 10px;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-wrap: balance;
   }
 
   .statement {
@@ -1119,6 +1168,7 @@
   }
 
   .section {
+    scroll-margin-top: 64px;
     padding: 72px 20px;
   }
 
@@ -1142,11 +1192,6 @@
     min-height: 180px;
     padding: 18px 4px;
     border-left: 0;
-  }
-
-  .destinationCard:hover {
-    padding-right: 12px;
-    padding-left: 12px;
   }
 
   .destinationLabel {
@@ -1179,10 +1224,6 @@
     margin: 48px auto;
   }
 
-  .noticeboardEvent {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
   .closing {
     min-height: 340px;
     padding: 64px 20px;
@@ -1199,6 +1240,16 @@
   }
 }
 
+@media (max-width: 460px), (min-width: 701px) and (max-width: 760px) {
+  .account .signIn { display: none }
+  .navigation .menuDashboard { display: block }
+}
+
+@media (min-width: 701px) and (max-width: 760px) {
+  .headerInner { gap: 10px; padding-inline: 14px }
+  .navigation { gap: 12px }
+}
+
 @media (max-width: 390px) {
   .brand {
     gap: 5px;
@@ -1211,16 +1262,11 @@
     font-size: 34px;
   }
 
-  .navigation {
-    gap: 8px;
-  }
 
-  .navigation a {
-    font-size: 11px;
-  }
-
+  .visualLabel { font-size: 11px; letter-spacing: 0 }
+  .headerInner { padding-inline: 10px }
   .signIn {
-    padding: 0 14px;
+    padding: 0 12px;
   }
 
   .hero h1 {
@@ -1259,7 +1305,134 @@
     transition: none;
   }
 
-  .showcaseCard:hover {
+  .showcaseCard:is(:hover, :focus-visible) {
     translate: none;
   }
+}
+
+/* Glass stays confined to the original surfaces, leaving the paper canvas untouched. */
+@supports (backdrop-filter: blur(1px)) {
+  .header {
+    background: color-mix(in srgb, var(--canvas) 82%, transparent);
+    backdrop-filter: blur(22px) saturate(145%);
+  }
+
+  .header[data-theme='dark'] {
+    background: color-mix(in srgb, var(--ink) 87%, transparent);
+  }
+
+  .visualLogo, .visualCard {
+    backdrop-filter: blur(12px) saturate(150%);
+    box-shadow: inset 2px 2px 4px #fffd, inset -3px -4px 8px #fff9, 0 16px 38px #191b221a;
+  }
+
+  .visualLogo {
+    background: linear-gradient(135deg, #fffa, #ffffff42 48%, #ffffff90);
+  }
+
+  .visualCard {
+    background: color-mix(in srgb, var(--canvas) 76%, transparent);
+  }
+}
+
+.heroVisual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 1px 1px 3px #fffa;
+  background: radial-gradient(circle at var(--shine-x, 25%) var(--shine-y, 10%), #ffffff40, transparent 35%);
+  opacity: 0;
+  transition: opacity .35s;
+}
+
+.heroVisual[data-fluid-active='true']:hover::after { opacity: 1 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroCopy > * {
+    animation: enterCopy .78s cubic-bezier(.2,.75,.2,1) backwards;
+  }
+  .heroCopy h1 { animation-delay: .1s }
+  .heroDescription { animation-delay: .2s }
+  .heroActions { animation-delay: .3s }
+  .heroVisual { animation: openLens 1.05s cubic-bezier(.2,.75,.2,1) backwards }
+  .visualCard { animation: enterCopy .7s .48s backwards }
+  .hero h1 > span {
+    color: transparent;
+    background: linear-gradient(105deg, var(--electric-blue) 30%, #788bff, var(--electric-blue) 70%);
+    background-size: 300% 100%;
+    background-clip: text;
+    animation: inkSweep 1.5s .48s both;
+  }
+}
+
+@keyframes enterCopy {
+  from { opacity: 0; translate: 0 22px; clip-path: inset(0 0 100%) }
+  to { opacity: 1; translate: 0 0; clip-path: inset(-12%) }
+}
+@keyframes openLens {
+  from { clip-path: circle(0% at 50% 50%); }
+  to { clip-path: circle(72% at 50% 50%) }
+}
+@keyframes inkSweep {
+  from { background-position: 100% 50% }
+  to { background-position: 0 50% }
+}
+
+.footer, .footer nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+.footer {
+  width: min(100%, 1440px);
+  margin: auto;
+  padding: 32px clamp(20px, 5vw, 72px);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.footer a { padding-block: 10px }
+.footer a:hover { text-decoration: underline; text-underline-offset: 5px }
+.footer nav { justify-content: flex-start }
+
+@media (max-width: 700px) {
+  .footer nav { order: 1; width: 100%; gap: 4px 18px }
+  .footer { padding-block: 22px; gap: 8px }
+}
+
+.welcomePage :is(.primaryButton, .signIn, .secondaryButton, .noticeboardLink) {
+  box-shadow: inset 0 1px 2px #ffffff52, 0 4px 14px #191b220a;
+}
+
+.header[data-theme='dark'] .signIn:hover, .closing .primaryButton:hover {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.welcomePage :focus-visible { outline-offset: 4px }
+.statement h2, .closing h2, .heroDescription { text-wrap: balance }
+.showcaseSection .sectionEyebrow, .showcaseSection .sectionHeading > p { color: var(--ink) }
+.welcomePage :is(a, button) { scroll-margin-top: 88px }
+@media (max-width: 460px) {
+  .heroActions > a { flex: 1 0 100% }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sectionHeading, .noticeboard, .closingActions {
+      animation: riseIn linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+@keyframes riseIn {
+  from { translate: 0 18px }
+  to { translate: 0 0 }
 }

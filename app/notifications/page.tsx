@@ -27,7 +27,7 @@ export default async function NotificationsPage() {
         highlight="Notifications"
         sub="Stay informed on team invites, event updates, mentorship sessions, and community activity."
       />
-      <div style={{ marginTop: 24 }}>
+      <div>
         <NotificationsView
           initialNotifications={initialNotifications}
           initialPreferences={initialPreferences}

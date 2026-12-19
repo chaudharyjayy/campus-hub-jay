@@ -18,9 +18,9 @@ const statementWords = statementText.split(' ');
 const destinations = [
   {
     number: '01',
-    href: '/opportunities',
-    label: 'Opportunities',
-    description: 'Find internships, open-source programs, hackathons and more.',
+    href: '/mentorship',
+    label: 'Mentorship',
+    description: 'Book a session with a senior or ask for a code review.',
   },
   {
     number: '02',
@@ -41,6 +41,7 @@ const showcases = [
     number: '01',
     href: '/opportunities',
     eyebrow: 'Find a next step',
+    preview: 'Open calls',
     title: 'Opportunities',
     description: 'Browse internships, open-source programs, hackathons, fellowships and competitions.',
     details: ['Internships', 'Open source', 'Hackathons'],
@@ -50,6 +51,7 @@ const showcases = [
     number: '02',
     href: '/community',
     eyebrow: 'Learn together',
+    preview: 'Campus forum',
     title: 'Community',
     description: 'Ask questions, share discussions and find answers from other students.',
     details: ['Questions', 'Discussions', 'Announcements'],
@@ -59,6 +61,7 @@ const showcases = [
     number: '03',
     href: '/projects',
     eyebrow: 'Make work visible',
+    preview: 'Student work',
     title: 'Projects',
     description: 'Show what you are building, explore project work and find collaborators.',
     details: ['Project showcase', 'GitHub links', 'Collaboration'],
@@ -92,7 +95,7 @@ export default async function WelcomeExperience({
             <p className={styles.eyebrow}><span /> UGSOT · ADYPU</p>
             <h1 id="welcome-title">Build your next idea <span>here.</span></h1>
             <p className={styles.heroDescription}>
-              Find opportunities, meet collaborators and grow your work with the UGSOT community.
+              Meet students at UGSOT, find a team and share the projects you’re working on.
             </p>
             <div className={styles.heroActions}>
               {currentUser ? (
@@ -100,11 +103,11 @@ export default async function WelcomeExperience({
                   Go to Dashboard <span aria-hidden="true">→</span>
                 </Link>
               ) : (
-                <Link href="/auth/sign-in" className={styles.primaryButton}>
-                  Sign in <span aria-hidden="true">↗</span>
+                <Link href="/auth/register" className={styles.primaryButton}>
+                  Create account <span aria-hidden="true">↗</span>
                 </Link>
               )}
-              <Link href="/opportunities" className={styles.secondaryButton}>Browse opportunities</Link>
+              <a href="#destinations" className={styles.secondaryButton}>Explore campus <span aria-hidden="true">↓</span></a>
             </div>
             <LiveClock />
           </div>
@@ -141,7 +144,7 @@ export default async function WelcomeExperience({
           className={styles.statement}
           aria-labelledby="statement-title"
           data-nav-theme="dark"
-          data-pinned-statement
+          data-statement
         >
           <div className={styles.statementInner}>
             <p className={styles.sectionEyebrow}>A campus community for people who make things</p>
@@ -157,13 +160,13 @@ export default async function WelcomeExperience({
           <span className={styles.statementMark} data-parallax aria-hidden="true">U</span>
         </section>
 
-        <section className={styles.section} aria-labelledby="destinations-title" data-nav-theme="light">
+        <section id="destinations" className={styles.section} aria-labelledby="destinations-title" data-nav-theme="light">
           <div className={styles.sectionHeading}>
             <div>
               <p className={styles.sectionEyebrow}>Start anywhere</p>
               <h2 id="destinations-title">What you can do here</h2>
             </div>
-            <p>Three ways to take your next step.</p>
+            <p>Find a mentor, see who’s contributing or join an event.</p>
           </div>
           <div className={styles.destinationGrid}>
             {destinations.map((destination) => (
@@ -185,14 +188,13 @@ export default async function WelcomeExperience({
           className={`${styles.section} ${styles.showcaseSection}`}
           aria-labelledby="showcase-title"
           data-nav-theme="light"
-          data-showcase-section
         >
           <div className={styles.sectionHeading}>
             <div>
               <p className={styles.sectionEyebrow}>A closer look</p>
               <h2 id="showcase-title">A hub for your next move</h2>
             </div>
-            <p>Explore the spaces that help campus ideas move forward.</p>
+            <p>Discover openings, ask a question or publish your work.</p>
           </div>
           <div className={styles.showcaseGrid}>
             {showcases.map((showcase) => (
@@ -207,7 +209,7 @@ export default async function WelcomeExperience({
                   <span>{showcase.number}</span>
                 </span>
                 <span className={styles.showcasePreview} data-parallax aria-hidden="true">
-                  <span className={styles.previewTitle}>{showcase.title}</span>
+                  <span className={styles.previewTitle}>{showcase.preview}</span>
                   <span className={styles.previewDetails}>
                     {showcase.details.map((detail) => <span key={detail}>{detail}</span>)}
                   </span>
@@ -225,11 +227,11 @@ export default async function WelcomeExperience({
         <section className={styles.noticeboard} aria-labelledby="noticeboard-title" data-nav-theme="light">
           <div className={styles.noticeboardIntro}>
             <p className={`${styles.sectionEyebrow} ${styles.noticeboardEyebrow}`}>
-              Campus calendar <span className={styles.noticeboardSample}>ORGANIZER PUBLISHED</span>
+              Campus calendar
             </p>
             <h2 id="noticeboard-title">Keep up with what’s happening.</h2>
             <p>
-              Upcoming dates and locations are published by campus organizers. Achievement previews remain illustrative on the Noticeboard.
+              Campus organizers publish workshop, meetup and hackathon dates here.
             </p>
           </div>
           <div className={styles.noticeboardEvents}>
@@ -252,7 +254,10 @@ export default async function WelcomeExperience({
                 </article>
               ))
             ) : (
-              <p className={styles.noticeboardMessage}>No upcoming events have been published yet.</p>
+              <div className={styles.noticeboardMessage}>
+                <strong>No upcoming events yet</strong>
+                <p>In the meantime, <Link href="/community">ask the community</Link> about student-led meetups.</p>
+              </div>
             )}
             <Link href="/noticeboard" className={styles.noticeboardLink}>
               View the Noticeboard <span aria-hidden="true">↗</span>
@@ -269,14 +274,24 @@ export default async function WelcomeExperience({
                 Go to Dashboard <span aria-hidden="true">→</span>
               </Link>
             ) : (
-              <Link href="/auth/sign-in" className={styles.primaryButton}>
-                Sign in <span aria-hidden="true">↗</span>
+              <Link href="/auth/register" className={styles.primaryButton}>
+                Create account <span aria-hidden="true">↗</span>
               </Link>
             )}
             <LiveClock />
           </div>
         </section>
         </main>
+        <footer className={styles.footer} data-nav-theme="light">
+          <a href="#hero" className={styles.brand}><LogoMark /> UGSOT CampusHub</a>
+          <nav aria-label="Campus resources">
+            <Link href="/students">Students</Link>
+            <Link href="/mentorship">Mentorship</Link>
+            <Link href="/events">Events</Link>
+            <Link href="/projects">Projects</Link>
+          </nav>
+          <a href="#hero">Back to top ↑</a>
+        </footer>
         <ScrollEffects />
       </div>
     </SmoothScroll>

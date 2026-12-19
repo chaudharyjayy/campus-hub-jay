@@ -7,22 +7,25 @@ export type SiteNavigationItem = {
 
 export const siteNavigationGroups: { label: string; items: SiteNavigationItem[] }[] = [
   {
-    label: 'Menu',
+    label: 'Explore',
     items: [
       { href: '/', label: 'Home' },
-      { href: '/welcome', label: 'Welcome Section' },
+      { href: '/welcome', label: 'Welcome' },
       { href: '/projects', label: 'Projects' },
       { href: '/events', label: 'Events' },
       { href: '/students', label: 'Students' },
       { href: '/community', label: 'Community' },
+      { href: '/noticeboard', label: 'Noticeboard' },
+    ],
+  },
+  {
+    label: 'Resources',
+    items: [
+      { href: '/mentorship', label: 'Mentorship' },
       { href: '/opportunities', label: 'Opportunities' },
       { href: '/leaderboard', label: 'Leaderboard' },
       { href: '/verify', label: 'Verify certificate' },
     ],
-  },
-  {
-    label: 'More',
-    items: [{ href: '/mentorship', label: 'Mentorship' }],
   },
   {
     label: 'Personal',

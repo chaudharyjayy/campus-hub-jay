@@ -49,39 +49,16 @@ function withApiKey(url: string): string {
   return `${url}${sep}key=${encodeURIComponent(firebaseConfig.apiKey)}`;
 }
 
-/**
- * Fast, non-hanging check to verify whether the `(default)` Firestore database exists
- * in the configured Firebase project. Never blocks for 30s like the gRPC client SDK.
- */
-export async function isFirestoreAvailable(idToken?: string | null): Promise<boolean> {
+// Probe only published catalog entries. A denied profile read is not a health check.
+export async function isFirestoreAvailable(): Promise<boolean> {
   const now = Date.now();
-  if (probeCache && now - probeCache.checkedAt < PROBE_TTL_MS) {
-    return probeCache.available;
-  }
-
+  if (probeCache && now - probeCache.checkedAt < PROBE_TTL_MS) return probeCache.available;
   try {
-    const res = await fetch(withApiKey(`${BASE_URL}/profiles?pageSize=1`), {
-      method: 'GET',
-      headers: buildHeaders(idToken),
-      cache: 'no-store',
-      signal: AbortSignal.timeout(2500),
-    });
-
-    // 200 (ok) or 403 (database exists, rules restrict anonymous read) means Firestore DB exists.
-    // 404 NOT_FOUND with "database (default) does not exist" means DB has not been provisioned yet.
-    if (res.status === 404) {
-      const text = await res.text().catch(() => '');
-      const missingDb = text.includes('does not exist') || text.includes('NOT_FOUND');
-      const available = !missingDb;
-      probeCache = { checkedAt: now, available };
-      return available;
-    }
-
-    const available = res.ok || res.status === 401 || res.status === 403;
-    probeCache = { checkedAt: now, available };
-    return available;
-  } catch {
-    probeCache = { checkedAt: now, available: false };
+    await firestoreQuery('event_catalog', [{ column: 'is_published', op: '==', value: true }], undefined, 1);
+    probeCache = { checkedAt: now, available: true };
+    return true;
+  } catch (error) {
+    console.warn('Firestore availability check failed', error);
     return false;
   }
 }
@@ -322,43 +299,6 @@ function applyInMemoryFilters(
   return data;
 }
 
-export async function firestoreListCollection(
-  collectionName: string,
-  idToken?: string | null,
-  pageSize = 300,
-): Promise<Record<string, unknown>[]> {
-  const docs: Record<string, unknown>[] = [];
-  let pageToken: string | undefined;
-  const maxPages = 10;
-
-  for (let page = 0; page < maxPages; page++) {
-    let url = `${BASE_URL}/${encodeURIComponent(collectionName)}?pageSize=${pageSize}`;
-    if (pageToken) {
-      url += `&pageToken=${encodeURIComponent(pageToken)}`;
-    }
-    const res = await fetch(withApiKey(url), {
-      method: 'GET',
-      headers: buildHeaders(idToken),
-      cache: 'no-store',
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!res.ok) {
-      if (res.status === 404) return docs;
-      const text = await res.text().catch(() => res.statusText);
-      console.warn(`Unable to list collection ${collectionName}: HTTP ${res.status}`, text);
-      return docs;
-    }
-    const payload = (await res.json()) as { documents?: FirestoreDocument[]; nextPageToken?: string };
-    for (const doc of payload.documents ?? []) {
-      docs.push(decodeFirestoreDocument(doc));
-    }
-    if (!payload.nextPageToken) break;
-    pageToken = payload.nextPageToken;
-  }
-
-  return docs;
-}
-
 export async function firestoreQuery(
   collectionName: string,
   filters: FirestoreFilter[],
@@ -366,99 +306,61 @@ export async function firestoreQuery(
   limitVal?: number,
   idToken?: string | null,
 ): Promise<Record<string, unknown>[]> {
-  // Support single and multiple structured equality/range filters on server
-  const structuredWhereFilters = filters.filter(
-    (f) => f.op === '==' || f.op === '!=' || f.op === '>=' || f.op === '<=' || (f.op === 'in' && Array.isArray(f.value) && f.value.length > 0 && f.value.length <= 10),
-  );
-  const canUseServerQuery =
-    structuredWhereFilters.length === filters.length &&
-    structuredWhereFilters.length >= 1 &&
-    structuredWhereFilters.length <= 5;
-
-  if (canUseServerQuery) {
-    try {
-      const structuredQuery: Record<string, unknown> = {
-        from: [{ collectionId: collectionName }],
-      };
-
-      const opMap: Record<string, string> = {
-        '==': 'EQUAL',
-        '!=': 'NOT_EQUAL',
-        '>=': 'GREATER_THAN_OR_EQUAL',
-        '<=': 'LESS_THAN_OR_EQUAL',
-        in: 'IN',
-      };
-
-      const toFieldFilter = (f: FirestoreFilter) => ({
-        fieldFilter: {
-          field: { fieldPath: f.column },
-          op: opMap[f.op] || 'EQUAL',
-          value: encodeFirestoreValue(f.value),
-        },
-      });
-
-      if (structuredWhereFilters.length === 1) {
-        structuredQuery.where = toFieldFilter(structuredWhereFilters[0]);
-      } else {
-        structuredQuery.where = {
-          compositeFilter: {
-            op: 'AND',
-            filters: structuredWhereFilters.map(toFieldFilter),
-          },
-        };
-      }
-
-      if (orderBy) {
-        structuredQuery.orderBy = [
-          {
-            field: { fieldPath: orderBy.column },
-            direction: orderBy.ascending ? 'ASCENDING' : 'DESCENDING',
-          },
-        ];
-      }
-
-      if (limitVal !== undefined) {
-        structuredQuery.limit = limitVal;
-      }
-
-      const res = await fetch(withApiKey(QUERY_URL), {
-        method: 'POST',
-        headers: buildHeaders(idToken),
-        body: JSON.stringify({ structuredQuery }),
-        cache: 'no-store',
-        signal: AbortSignal.timeout(5000),
-      });
-
-      if (res.ok) {
-        const rows = (await res.json()) as Array<{ document?: FirestoreDocument }>;
-        return rows
-          .filter((r) => r.document)
-          .map((r) => decodeFirestoreDocument(r.document!));
-      }
-
-      // If server query failed (e.g. index needed for orderBy), retry without server orderBy and sort in memory
-      if (orderBy && structuredWhereFilters.length === 1) {
-        delete structuredQuery.orderBy;
-        const retryRes = await fetch(withApiKey(QUERY_URL), {
-          method: 'POST',
-          headers: buildHeaders(idToken),
-          body: JSON.stringify({ structuredQuery }),
-          cache: 'no-store',
-          signal: AbortSignal.timeout(5000),
-        });
-        if (retryRes.ok) {
-          const rows = (await retryRes.json()) as Array<{ document?: FirestoreDocument }>;
-          const decoded = rows
-            .filter((r) => r.document)
-            .map((r) => decodeFirestoreDocument(r.document!));
-          return applyInMemoryFilters(decoded, [], orderBy, limitVal);
+  // Keep every server-compatible predicate even when search also needs local filtering.
+  const operators = { '==': 'EQUAL', '!=': 'NOT_EQUAL', '>=': 'GREATER_THAN_OR_EQUAL',
+    '<=': 'LESS_THAN_OR_EQUAL', in: 'IN' };
+  const clauses = [];
+  for (const filter of filters) {
+    if (filter.op === 'in' && Array.isArray(filter.value)) {
+      if (!filter.value.length) return [];
+      if (filter.value.length > 10) {
+        const values = [...new Set(filter.value)];
+        const rows = [];
+        for (let i = 0; i < values.length; i += 10) {
+          const chunk = filters.map(f => f === filter ? { ...f, value: values.slice(i, i + 10) } : f);
+          rows.push(...await firestoreQuery(collectionName, chunk, orderBy, limitVal, idToken));
         }
+        return applyInMemoryFilters(rows, [], orderBy, limitVal);
       }
-    } catch {
-      // Fall back to collection list + in-memory filter
     }
+    if (!(filter.op in operators)) continue;
+    clauses.push({ fieldFilter: {
+      field: { fieldPath: filter.column },
+      op: operators[filter.op as keyof typeof operators],
+      value: encodeFirestoreValue(filter.value),
+    } });
   }
 
-  const allDocs = await firestoreListCollection(collectionName, idToken);
-  return applyInMemoryFilters(allDocs, filters, orderBy, limitVal);
+  const query: Record<string, unknown> = { from: [{ collectionId: collectionName }] };
+  if (clauses.length === 1) query.where = clauses[0];
+  if (clauses.length > 1) query.where = { compositeFilter: { op: 'AND', filters: clauses } };
+  if (orderBy) query.orderBy = [{
+    field: { fieldPath: orderBy.column }, direction: orderBy.ascending ? 'ASCENDING' : 'DESCENDING',
+  }];
+  if (limitVal !== undefined && clauses.length === filters.length) query.limit = limitVal;
+
+  const run = () => fetch(withApiKey(QUERY_URL), {
+    method: 'POST', headers: buildHeaders(idToken), body: JSON.stringify({ structuredQuery: query }),
+    cache: 'no-store', signal: AbortSignal.timeout(5000),
+  });
+  let response = await run();
+  // A missing composite index can be handled by sorting the same authorized rows locally.
+  if (orderBy && response.status === 400 &&
+      (await response.clone().json().catch(() => null))?.error?.status === 'FAILED_PRECONDITION') {
+    delete query.orderBy;
+    delete query.limit;
+    response = await run();
+  }
+  if (!response.ok) {
+    const message = `Firestore query failed for ${collectionName} (HTTP ${response.status})`;
+    console.warn(message);
+    throw new Error(message);
+  }
+  const results = await response.json() as { document?: FirestoreDocument; error?: { status: string } }[];
+  const rows = [];
+  for (const result of results) {
+    if (result.error) throw new Error(`Firestore query failed for ${collectionName}: ${result.error.status}`);
+    if (result.document) rows.push(decodeFirestoreDocument(result.document));
+  }
+  return applyInMemoryFilters(rows, filters.filter(f => !(f.op in operators)), orderBy, limitVal);
 }

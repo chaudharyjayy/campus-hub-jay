@@ -98,10 +98,9 @@ export default function NotificationsView({
   return (
     <div className="notifications-view">
       <div className="notifications-toolbar">
-        <div className="notifications-toolbar__filters" role="group" aria-label="Filter notifications">
+        <div className="notifications-toolbar__filters section-switch profile-switch" role="group" aria-label="Filter notifications">
           <button
             type="button"
-            className="pill r sm"
             aria-pressed={filter === 'all'}
             onClick={() => setFilter('all')}
           >
@@ -110,7 +109,6 @@ export default function NotificationsView({
 
           <button
             type="button"
-            className="pill r sm"
             aria-pressed={filter === 'unread'}
             onClick={() => setFilter('unread')}
           >

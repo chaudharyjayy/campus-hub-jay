@@ -63,18 +63,17 @@ export default async function CertificatePage({ params }: Props) {
           borderRadius: 8,
           padding: 'clamp(28px, 6vw, 64px)',
           textAlign: 'center',
-          boxShadow: '8px 8px 0 #1a1a1a',
+          boxShadow: '0 16px 50px #191b2214',
+          overflowWrap: 'anywhere',
+          width: '100%',
           maxWidth: 820,
           margin: '0 auto',
           position: 'relative',
         }}
       >
-        {/* Corner Accents */}
-        <div style={{ position: 'absolute', top: 12, left: 16, fontSize: 14, fontWeight: 800, letterSpacing: '0.1em' }}>
-          CAMPUSHUB · UGSOT
-        </div>
-        <div style={{ position: 'absolute', top: 12, right: 16, fontSize: 14, fontWeight: 800, color: '#16a34a' }}>
-          ✓ VERIFIED ATTENDANCE
+        <div className="certificate-masthead">
+          <span>CampusHub · UGSOT</span>
+          <span>✓ Verified attendance</span>
         </div>
 
         <div style={{ marginTop: 24, marginBottom: 12 }}>
@@ -132,7 +131,7 @@ export default async function CertificatePage({ params }: Props) {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',
             gap: 20,
             borderTop: '2px dashed #1a1a1a',
             paddingTop: 24,

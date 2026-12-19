@@ -23,7 +23,7 @@ export default async function MentorshipPage() {
         highlight="Mentorship"
         sub="Book 1-on-1 sessions with verified senior mentors, get constructive code reviews, and fast-track your tech career."
       />
-      <div style={{ marginTop: 24 }}>
+      <div>
         <MentorshipView
           initialMentors={mentors}
           initialSessions={sessions}

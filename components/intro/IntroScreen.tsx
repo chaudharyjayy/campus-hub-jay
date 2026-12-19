@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import Orbit from '@/components/Orbit';
 import { usePathname, useRouter } from 'next/navigation';
 
 const TAGLINE = 'Build together. Ship in the open.';
@@ -150,10 +151,7 @@ export default function IntroScreen({ signedIn = false }: { signedIn?: boolean }
               </button>
             </div>
           </div>
-          <div className="intro-screen__logo" role="img" aria-label="Open Source Club logo placeholder">
-            <span>Club</span>
-            <span>logo</span>
-          </div>
+          <Orbit seed="club" />
         </div>
         <span className="intro-screen__footer">A place to learn, build, and share.</span>
       </section>

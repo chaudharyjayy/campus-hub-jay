@@ -1,3 +1,4 @@
+import Orbit from '@/components/Orbit';
 import Link from 'next/link';
 import HomeCalendar from '@/components/HomeCalendar';
 import TeammateCard from '@/components/TeammateCard';
@@ -56,13 +57,14 @@ export default async function HomePage() {
 
   return (
     <main className="container page home-page">
-      <header id="hero" className="home-welcome">
-        <div>
+      <header id="hero" className="hero home-welcome">
+        <div className="hero-copy">
           <Tag>{formatWeekday(today)}</Tag>
           <h1 className="hero__title">Hey {firstName}, ready to <span className="hero__highlight">build</span> today?</h1>
           <p className="hero__sub">Your people, events and campus conversations, all in one place.</p>
+          <Link href="/events" className="btn btn--primary">Explore events ↗</Link>
         </div>
-        <Link href="/events" className="btn btn--primary">Explore events</Link>
+        <Orbit seed="home" />
       </header>
 
       <section aria-labelledby="today-title" className="today-panel">
@@ -125,7 +127,7 @@ export default async function HomePage() {
           <div className="post-grid">
             {latestPosts.map((post) => (
               <Link key={post.id} href={`/community?post=${post.id}`} className="post-card">
-                <Tag style={{ background: '#FFE14D' }}>{post.tags[0] || post.type}</Tag>
+                <Tag style={{ background: 'var(--mint)', color: '#191b22' }}>{post.tags[0] || post.type}</Tag>
                 <span className="post-card__title">{post.title}</span>
                 <span className="post-card__meta">{post.authorName} · {post.answersCount} {post.answersCount === 1 ? 'reply' : 'replies'}</span>
               </Link>

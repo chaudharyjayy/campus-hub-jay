@@ -155,9 +155,9 @@ export default function AttendanceTracker({ event, initialRecords }: Props) {
       {/* Live Counter Panel */}
       <section aria-label="Live attendance statistics">
         <div
-          style={{
+          className="metric-grid" style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))',
             gap: 16,
           }}
         >
@@ -202,7 +202,7 @@ export default function AttendanceTracker({ event, initialRecords }: Props) {
             style={{
               height: '100%',
               width: `${attendanceRate}%`,
-              background: 'var(--accent, #16a34a)',
+              background: 'var(--accent, var(--positive))',
               transition: 'width 300ms ease',
             }}
           />
@@ -218,8 +218,8 @@ export default function AttendanceTracker({ event, initialRecords }: Props) {
             padding: '12px 16px',
             fontSize: 14,
             fontWeight: 600,
-            background: feedback.type === 'error' ? '#fee2e2' : '#dcfce7',
-            borderColor: feedback.type === 'error' ? '#ef4444' : '#22c55e',
+            background: feedback.type === 'error' ? 'var(--error-bg)' : 'var(--success-bg)',
+            borderColor: feedback.type === 'error' ? 'var(--negative)' : '#22c55e',
           }}
         >
           {feedback.message}
@@ -328,9 +328,9 @@ export default function AttendanceTracker({ event, initialRecords }: Props) {
                           fontWeight: 700,
                           padding: '2px 8px',
                           borderRadius: 999,
-                          backgroundColor: isPresent ? '#dcfce7' : '#fee2e2',
-                          color: isPresent ? '#15803d' : '#b91c1c',
-                          border: `1px solid ${isPresent ? '#86efac' : '#fca5a5'}`,
+                          backgroundColor: isPresent ? 'var(--success-bg)' : 'var(--error-bg)',
+                          color: isPresent ? 'var(--positive)' : 'var(--negative)',
+                          border: `1px solid ${isPresent ? 'var(--success-bg)' : 'var(--error-bg)'}`,
                         }}
                       >
                         {isPresent ? '✓ Present' : '✗ Absent'}
@@ -384,7 +384,7 @@ export default function AttendanceTracker({ event, initialRecords }: Props) {
                           fontWeight: 700,
                           fontSize: 13,
                           cursor: isUpdating ? 'wait' : 'pointer',
-                          backgroundColor: !isPresent ? '#ef4444' : '#f3f4f6',
+                          backgroundColor: !isPresent ? 'var(--negative)' : '#f3f4f6',
                           color: !isPresent ? '#ffffff' : '#374151',
                           transition: 'background-color 150ms ease',
                         }}

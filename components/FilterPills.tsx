@@ -13,7 +13,7 @@ export default function FilterPills<T extends string>({ label, options, value, o
     <div className="pill-group" role="group" aria-label={label}>
       {label && <span className="pill-group__label">{label}</span>}
       {options.map((o) => (
-        <button key={o} type="button" className={`pill${small ? ' pill--small' : ''}`} aria-pressed={o === value} onClick={() => onChange(o)}>
+        <button key={o} type="button" className={`filter-pill${small ? ' pill--small' : ''}`} aria-pressed={o === value} onClick={() => onChange(o)}>
           {o}
         </button>
       ))}

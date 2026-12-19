@@ -54,11 +54,11 @@ export default function SquadInviteAcceptView({ invite, currentUser }: Props) {
   return (
     <div style={{ maxWidth: 580, margin: '24px auto', width: '100%' }}>
       <article
-        className="card"
+        className="card setup-panel"
         style={{
           padding: 32,
           borderRadius: 20,
-          border: '1px solid var(--border)',
+          border: 'var(--border)',
           background: 'var(--canvas)',
           boxShadow: '0 10px 30px rgba(0,0,0,0.06)',
         }}
@@ -84,9 +84,9 @@ export default function SquadInviteAcceptView({ invite, currentUser }: Props) {
           </span>
         </div>
 
-        <h1 style={{ fontSize: 26, fontWeight: 800, margin: '0 0 8px', letterSpacing: '-0.02em' }}>
+        <h2 style={{ fontSize: 26, fontWeight: 800, margin: '0 0 8px', letterSpacing: '-0.02em' }}>
           {invite.teamName}
-        </h1>
+        </h2>
 
         {invite.eventTitle && (
           <p style={{ margin: '0 0 16px', fontSize: 15, color: 'var(--electric-blue)', fontWeight: 600 }}>
@@ -99,7 +99,7 @@ export default function SquadInviteAcceptView({ invite, currentUser }: Props) {
             padding: 16,
             borderRadius: 12,
             background: 'var(--panel)',
-            border: '1px solid var(--border)',
+            border: 'var(--border)',
             marginBottom: 20,
           }}
         >
@@ -112,7 +112,7 @@ export default function SquadInviteAcceptView({ invite, currentUser }: Props) {
             <strong>{invite.receiverName}</strong>
           </div>
           {invite.message && (
-            <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)', fontSize: 14, fontStyle: 'italic', opacity: 0.9 }}>
+            <div style={{ marginTop: 12, paddingTop: 12, borderTop: 'var(--border)', fontSize: 14, fontStyle: 'italic', opacity: 0.9 }}>
               &ldquo;{invite.message}&rdquo;
             </div>
           )}

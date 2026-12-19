@@ -164,13 +164,14 @@ export default function ProjectList({ initialProjects, currentUser }: Props) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* Controls & Search */}
-      <div className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="card project-controls" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
           <div style={{ flex: '1 1 260px', maxWidth: 400 }}>
             <input
               type="search"
               className="input"
-              placeholder="Search projects by title, keyword, or tech stack…"
+              aria-label="Search projects"
+              placeholder="Search projects or technologies…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               style={{ width: '100%' }}
@@ -184,7 +185,7 @@ export default function ProjectList({ initialProjects, currentUser }: Props) {
                 checked={onlyCollab}
                 onChange={(e) => setOnlyCollab(e.target.checked)}
               />
-              🤝 Looking for Collaborators
+              Open to collaborators
             </label>
 
             {currentUser ? (
@@ -205,7 +206,7 @@ export default function ProjectList({ initialProjects, currentUser }: Props) {
 
         {/* Tech Stack Filters */}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <span style={{ fontSize: 13, fontWeight: 700, marginRight: 4, color: 'var(--ink)' }}>Tech Stack:</span>
+          <span style={{ fontSize: 13, fontWeight: 700, marginRight: 4, color: 'var(--ink)' }}>Tech stack</span>
           {COMMON_TECH.map((t) => {
             const on = selectedTech.toLowerCase() === t.toLowerCase();
             return (
@@ -230,7 +231,7 @@ export default function ProjectList({ initialProjects, currentUser }: Props) {
           <h2 style={{ margin: 0, fontSize: 20 }}>Upload a new student project</h2>
           {uploadError && <p className="form-error" role="alert">{uploadError}</p>}
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 14 }}>
             <div className="field">
               <label htmlFor="proj-title" className="field__label">Project Title *</label>
               <input
@@ -284,7 +285,7 @@ export default function ProjectList({ initialProjects, currentUser }: Props) {
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 12 }}>
             <div className="field">
               <label htmlFor="proj-github" className="field__label">GitHub Repo URL</label>
               <input
@@ -322,7 +323,7 @@ export default function ProjectList({ initialProjects, currentUser }: Props) {
             </div>
           </div>
 
-          <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: 12 }}>
+          <div style={{ borderTop: '1px solid var(--rule)', paddingTop: 12 }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, cursor: 'pointer' }}>
               <input
                 type="checkbox"
@@ -361,15 +362,18 @@ export default function ProjectList({ initialProjects, currentUser }: Props) {
       {/* Projects Grid */}
       {filteredProjects.length === 0 ? (
         <Card className="empty">
-          <h3>No projects match your filters</h3>
-          <p>Try adjusting your search or clear filters to see all projects.</p>
+          <h3>{projects.length ? 'No matching projects' : 'No projects yet'}</h3>
+          <p>{projects.length ? 'Try another technology or clear your filters.' : 'Share your first build with the campus community.'}</p>
+          {projects.length > 0 && <button className="btn btn--ghost" onClick={() => {
+            setSearch(''); setOnlyCollab(false); setSelectedTech('All');
+          }}>Clear filters</button>}
         </Card>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: 18 }}>
           {filteredProjects.map((proj) => (
             <article
               key={proj.id}
-              className="card"
+              className="card project-card"
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -421,13 +425,13 @@ export default function ProjectList({ initialProjects, currentUser }: Props) {
                 {proj.lookingForCollaborators && (
                   <div
                     style={{
-                      background: '#ecfdf5',
-                      border: '1px solid #10b981',
+                      background: 'var(--success-bg)',
+                      border: '1px solid var(--positive)',
                       borderRadius: 4,
                       padding: '4px 8px',
                       fontSize: 12,
                       fontWeight: 700,
-                      color: '#065f46',
+                      color: 'var(--positive)',
                     }}
                   >
                     🤝 Collaborators needed: {proj.rolesNeeded.join(', ') || 'Any role'}
@@ -441,7 +445,7 @@ export default function ProjectList({ initialProjects, currentUser }: Props) {
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  borderTop: '1px solid var(--border-color, #e5e7eb)',
+                  borderTop: '1px solid var(--border-color, var(--rule))',
                   paddingTop: 12,
                   marginTop: 6,
                 }}

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
+import styles from './welcome.module.css';
 import { LANDING_CONFIG } from './landing.config';
 
 type TriggerTask = {
@@ -22,8 +23,7 @@ export default function ScrollEffects() {
     const nav = document.querySelector<HTMLElement>('[data-landing-nav]');
     const navSections = gsap.utils.toArray<HTMLElement>('[data-nav-theme]');
     const parallaxTargets = gsap.utils.toArray<HTMLElement>('[data-parallax]');
-    const statement = document.querySelector<HTMLElement>('[data-pinned-statement]');
-    const showcaseSection = document.querySelector<HTMLElement>('[data-showcase-section]');
+    const statement = document.querySelector<HTMLElement>('[data-statement]');
     const showcaseCards = gsap.utils.toArray<HTMLElement>('[data-showcase-card]');
     const tasks: TriggerTask[] = [
       ...navSections.map((element) => ({ element, type: 'nav' as const })),
@@ -38,7 +38,7 @@ export default function ScrollEffects() {
 
     const setNavThemeAtCurrentPosition = () => {
       if (!nav) return;
-      const triggerLine = LANDING_CONFIG.motion.navTriggerOffsetPx;
+      const triggerLine = nav.offsetHeight;
       const currentSection = navSections.reduce<HTMLElement | null>((active, section) => {
         if (section.getBoundingClientRect().top <= triggerLine) return section;
         return active;
@@ -50,12 +50,21 @@ export default function ScrollEffects() {
       context?.revert();
       setNavThemeAtCurrentPosition();
       context = gsap.context(() => {
+        if (motionQuery.matches) {
+          gsap.to('.' + styles.heroVisual, {
+            scale: .88,
+            rotationX: 7,
+            transformPerspective: 950,
+            ease: 'none',
+            scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true },
+          });
+        }
         tasks.forEach(({ element, type }, index) => {
           if (type === 'nav') {
             ScrollTrigger.create({
               trigger: element,
-              start: `top ${LANDING_CONFIG.motion.navTriggerOffsetPx}px`,
-              end: `bottom ${LANDING_CONFIG.motion.navTriggerOffsetPx}px`,
+              start: () => `top ${nav?.offsetHeight ?? 0}px`,
+              end: () => `bottom ${nav?.offsetHeight ?? 0}px`,
               onEnter: () => {
                 if (nav) nav.dataset.theme = element.dataset.navTheme === 'dark' ? 'dark' : 'light';
               },
@@ -73,19 +82,16 @@ export default function ScrollEffects() {
             if (!words.length) return;
             gsap.fromTo(
               words,
-              { opacity: 0.15 },
+              { opacity: 0.68 },
               {
                 opacity: 1,
                 ease: 'none',
                 stagger: LANDING_CONFIG.motion.wordStaggerSeconds,
                 scrollTrigger: {
                   trigger: element,
-                  start: 'top top',
-                  end: () => `+=${Math.round(window.innerHeight * LANDING_CONFIG.motion.pinViewportMultiplier)}`,
-                  pin: true,
-                  pinSpacing: true,
+                  start: 'top 75%',
+                  end: 'center 45%',
                   scrub: true,
-                  anticipatePin: LANDING_CONFIG.motion.pinAnticipation,
                   invalidateOnRefresh: true,
                 },
               },
@@ -108,19 +114,27 @@ export default function ScrollEffects() {
           });
         });
 
-        if (motionQuery.matches && showcaseSection && showcaseCards.length) {
+        if (motionQuery.matches && showcaseCards.length) {
           gsap.fromTo(
             showcaseCards,
-            { autoAlpha: 0, y: LANDING_CONFIG.motion.showcaseRevealOffsetPx },
             {
-              autoAlpha: 1,
+              xPercent: i => (1 - i) * 5,
+              y: LANDING_CONFIG.motion.showcaseRevealOffsetPx,
+              rotation: i => (i - 1) * 4,
+              scale: .94,
+              transformOrigin: '50% 120%',
+            },
+            {
+              xPercent: 0,
+              rotation: 0,
+              scale: 1,
               y: 0,
               duration: LANDING_CONFIG.motion.showcaseRevealDurationSeconds,
               stagger: LANDING_CONFIG.motion.showcaseRevealStaggerSeconds,
               ease: 'power2.out',
               scrollTrigger: {
-                trigger: showcaseSection,
-                start: 'top 82%',
+                trigger: showcaseCards[0],
+                start: 'top 96%',
                 once: true,
               },
             },

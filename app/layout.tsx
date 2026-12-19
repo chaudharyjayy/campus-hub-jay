@@ -10,6 +10,7 @@ import './phase2.css';
 import './intro.css';
 import './auth.css';
 import './globals.css';
+import './campus.css';
 
 const inter = Inter({ variable: '--font-dm-sans', subsets: ['latin'] });
 const spaceGrotesk = Space_Grotesk({ variable: '--font-space-grotesk', subsets: ['latin'] });
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const currentUser = await getCurrentUser();
   return (
-    <html lang="en" suppressHydrationWarning data-theme="light" data-intro-seen={currentUser ? 'true' : undefined}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning data-theme="light" data-intro-seen={currentUser ? 'true' : undefined}>
       <body className={`${inter.variable} ${spaceGrotesk.variable} ${jetBrainsMono.variable}`}>
         <Script id="intro-session-check" strategy="beforeInteractive">
           {`try {
@@ -38,6 +39,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         </Script>
         <SiteShell currentUser={currentUser}>{children}</SiteShell>
         <IntroScreen signedIn={!!currentUser} />
+        <div id="mouse-dot" aria-hidden="true"></div>
+        <Script src="/cursor.js" />
       </body>
     </html>
   );

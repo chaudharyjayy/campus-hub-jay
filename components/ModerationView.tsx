@@ -173,10 +173,10 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
         className="card"
         style={{
           padding: 18,
-          border: '2px solid #111',
+          border: '1px solid var(--rule)',
           borderRadius: 4,
-          backgroundColor: '#FFFFFF',
-          boxShadow: '3px 3px 0 #111',
+          backgroundColor: 'var(--card)',
+          boxShadow: 'none',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
@@ -186,77 +186,33 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
       >
         <div>
           <h3 style={{ margin: 0, fontSize: 16, fontWeight: 900 }}>🛡️ Active Spam Protections & Guardrails</h3>
-          <p style={{ margin: '4px 0 0 0', fontSize: 13, color: '#555' }}>
+          <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--muted)' }}>
             Automatic 15-second cooldown on new posts · 2-link maximum for accounts &lt;24 hours old · Soft-deletion guarantees no data loss.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <span style={{ fontSize: 12, fontWeight: 800, backgroundColor: '#DCFCE7', padding: '4px 10px', borderRadius: 4, border: '1px solid #111' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <span style={{ fontSize: 12, fontWeight: 800, backgroundColor: 'var(--success-bg)', padding: '4px 10px', borderRadius: 4, border: '1px solid var(--rule)' }}>
             ✓ Anti-Spam Active
           </span>
-          <span style={{ fontSize: 12, fontWeight: 800, backgroundColor: '#FFE14D', padding: '4px 10px', borderRadius: 4, border: '1px solid #111' }}>
+          <span style={{ fontSize: 12, fontWeight: 800, backgroundColor: 'var(--tint)', padding: '4px 10px', borderRadius: 4, border: '1px solid var(--rule)' }}>
             {pendingReports.length} Pending Reports
           </span>
         </div>
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button
-          type="button"
-          onClick={() => setActiveTab('pending')}
-          style={{
-            padding: '8px 16px',
-            borderRadius: 4,
-            border: '2px solid #111',
-            fontSize: 13,
-            fontWeight: 800,
-            cursor: 'pointer',
-            backgroundColor: activeTab === 'pending' ? '#FFE14D' : '#FFFFFF',
-            color: '#111',
-            boxShadow: activeTab === 'pending' ? '2px 2px 0 #111' : 'none',
-          }}
-        >
-          Pending Reports ({pendingReports.length})
+      <div className="section-switch" role="group" aria-label="Moderation queue">
+        <button type="button" aria-pressed={activeTab === 'pending'} onClick={() => setActiveTab('pending')}>
+          Pending reports ({pendingReports.length})
         </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('resolved')}
-          style={{
-            padding: '8px 16px',
-            borderRadius: 4,
-            border: '2px solid #111',
-            fontSize: 13,
-            fontWeight: 800,
-            cursor: 'pointer',
-            backgroundColor: activeTab === 'resolved' ? '#111' : '#FFFFFF',
-            color: activeTab === 'resolved' ? '#FFF' : '#111',
-            boxShadow: activeTab === 'resolved' ? '2px 2px 0 #111' : 'none',
-          }}
-        >
-          Resolved Archive ({resolvedReports.length})
+        <button type="button" aria-pressed={activeTab === 'resolved'} onClick={() => setActiveTab('resolved')}>
+          Resolved archive ({resolvedReports.length})
         </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setActiveTab('logs');
-            refreshLogs();
-          }}
-          style={{
-            padding: '8px 16px',
-            borderRadius: 4,
-            border: '2px solid #111',
-            fontSize: 13,
-            fontWeight: 800,
-            cursor: 'pointer',
-            backgroundColor: activeTab === 'logs' ? '#2B50FF' : '#FFFFFF',
-            color: activeTab === 'logs' ? '#FFF' : '#111',
-            boxShadow: activeTab === 'logs' ? '2px 2px 0 #111' : 'none',
-          }}
-        >
-          Moderation Audit Log ({logs.length})
+        <button type="button" aria-pressed={activeTab === 'logs'} onClick={() => {
+          setActiveTab('logs');
+          refreshLogs();
+        }}>
+          Audit log ({logs.length})
         </button>
       </div>
 
@@ -272,10 +228,10 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
                   className="card"
                   style={{
                     padding: 20,
-                    border: '2px solid #111',
+                    border: '1px solid var(--rule)',
                     borderRadius: 4,
-                    backgroundColor: '#FFFFFF',
-                    boxShadow: '3px 3px 0 #111',
+                    backgroundColor: 'var(--card)',
+                    boxShadow: 'none',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 12,
@@ -290,15 +246,15 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
                             fontWeight: 800,
                             textTransform: 'uppercase',
                             padding: '2px 8px',
-                            backgroundColor: '#FEE2E2',
-                            color: '#991B1B',
+                            backgroundColor: 'var(--error-bg)',
+                            color: 'var(--negative)',
                             borderRadius: 3,
-                            border: '1px solid #991B1B',
+                            border: '1px solid var(--negative)',
                           }}
                         >
                           {r.itemType.replace('_', ' ')}
                         </span>
-                        <span style={{ fontSize: 13, color: '#777' }}>
+                        <span style={{ fontSize: 13, color: 'var(--muted)' }}>
                           Reported on {new Date(r.createdAt).toLocaleDateString()}
                         </span>
                       </div>
@@ -306,11 +262,11 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
                         Reason: {r.reason}
                       </h4>
                       {r.details && (
-                        <p style={{ margin: '4px 0 0 0', fontSize: 13, color: '#444' }}>
+                        <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--muted)' }}>
                           Details: &ldquo;{r.details}&rdquo;
                         </p>
                       )}
-                      <div style={{ fontSize: 12, color: '#666', marginTop: 6 }}>
+                      <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6 }}>
                         Target ID: <code>{r.itemId}</code>
                       </div>
                     </div>
@@ -323,7 +279,7 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
                       flexWrap: 'wrap',
                       alignItems: 'center',
                       gap: 8,
-                      borderTop: '1px solid #E5E7EB',
+                      borderTop: '1px solid var(--rule)',
                       paddingTop: 12,
                     }}
                   >
@@ -333,9 +289,9 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
                       onClick={() => handleToggleHide(r.id, r.itemType, r.itemId, true)}
                       style={{
                         padding: '6px 12px',
-                        backgroundColor: '#FEE2E2',
-                        color: '#991B1B',
-                        border: '1.5px solid #991B1B',
+                        backgroundColor: 'var(--error-bg)',
+                        color: 'var(--negative)',
+                        border: '1.5px solid var(--negative)',
                         borderRadius: 4,
                         fontSize: 12,
                         fontWeight: 700,
@@ -352,9 +308,9 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
                       title={r.targetAuthorId ? 'Warn content author' : 'Author not found'}
                       style={{
                         padding: '6px 12px',
-                        backgroundColor: '#FEF08A',
-                        color: '#111',
-                        border: '1.5px solid #111',
+                        backgroundColor: 'var(--tint)',
+                        color: 'var(--ink)',
+                        border: '1px solid var(--rule)',
                         borderRadius: 4,
                         fontSize: 12,
                         fontWeight: 700,
@@ -372,9 +328,9 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
                       title={r.targetAuthorId ? 'Suspend content author' : 'Author not found'}
                       style={{
                         padding: '6px 12px',
-                        backgroundColor: '#111',
+                        backgroundColor: 'var(--ink)',
                         color: '#FFF',
-                        border: '1.5px solid #111',
+                        border: '1px solid var(--rule)',
                         borderRadius: 4,
                         fontSize: 12,
                         fontWeight: 700,
@@ -391,8 +347,8 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
                       onClick={() => handleResolve(r.id, 'dismiss')}
                       style={{
                         padding: '6px 12px',
-                        backgroundColor: '#FFFFFF',
-                        color: '#666',
+                        backgroundColor: 'var(--card)',
+                        color: 'var(--muted)',
                         border: '1.5px solid #999',
                         borderRadius: 4,
                         fontSize: 12,
@@ -413,15 +369,15 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
               style={{
                 padding: 40,
                 textAlign: 'center',
-                backgroundColor: '#FFFFFF',
-                border: '2px solid #111',
+                backgroundColor: 'var(--card)',
+                border: '1px solid var(--rule)',
                 borderRadius: 4,
-                boxShadow: '3px 3px 0 #111',
+                boxShadow: 'none',
               }}
             >
               <div style={{ fontSize: 36, marginBottom: 8 }}>✅</div>
               <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>Clean queue</h3>
-              <p style={{ margin: '6px 0 0 0', fontSize: 14, color: '#666' }}>
+              <p style={{ margin: '6px 0 0 0', fontSize: 14, color: 'var(--muted)' }}>
                 There are no pending reports requiring organizer action.
               </p>
             </div>
@@ -439,9 +395,9 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
                 className="card"
                 style={{
                   padding: 16,
-                  border: '1.5px solid #DDD',
+                  border: '1.5px solid var(--rule)',
                   borderRadius: 4,
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--card)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -456,8 +412,8 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
                         fontWeight: 800,
                         padding: '2px 6px',
                         borderRadius: 3,
-                        backgroundColor: r.status === 'action_taken' ? '#DCFCE7' : '#F3F4F6',
-                        color: r.status === 'action_taken' ? '#166534' : '#666',
+                        backgroundColor: r.status === 'action_taken' ? 'var(--success-bg)' : '#F3F4F6',
+                        color: r.status === 'action_taken' ? 'var(--positive)' : 'var(--muted)',
                       }}
                     >
                       {r.status.replace('_', ' ').toUpperCase()}
@@ -465,12 +421,12 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
                     <span style={{ fontWeight: 800, fontSize: 14 }}>{r.reason}</span>
                   </div>
                   {r.resolutionNotes && (
-                    <div style={{ fontSize: 12, color: '#555', marginTop: 4 }}>
+                    <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
                       Resolution: {r.resolutionNotes}
                     </div>
                   )}
                 </div>
-                <span style={{ fontSize: 11, color: '#888' }}>
+                <span style={{ fontSize: 11, color: 'var(--muted)' }}>
                   {r.resolvedAt ? new Date(r.resolvedAt).toLocaleDateString() : ''}
                 </span>
               </div>
@@ -488,17 +444,17 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
         <div
           className="card"
           style={{
-            border: '2px solid #111',
+            border: '1px solid var(--rule)',
             borderRadius: 4,
-            backgroundColor: '#FFFFFF',
-            boxShadow: '3px 3px 0 #111',
+            backgroundColor: 'var(--card)',
+            boxShadow: 'none',
             overflow: 'hidden',
           }}
         >
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: 500 }}>
               <thead>
-                <tr style={{ backgroundColor: '#FAF8F5', borderBottom: '2px solid #111', fontSize: 12, fontWeight: 800 }}>
+                <tr style={{ backgroundColor: 'var(--canvas)', borderBottom: '1px solid var(--rule)', fontSize: 12, fontWeight: 800 }}>
                   <th style={{ padding: '12px 16px' }}>Timestamp</th>
                   <th style={{ padding: '12px 16px' }}>Action</th>
                   <th style={{ padding: '12px 16px' }}>Target</th>
@@ -508,8 +464,8 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
               <tbody>
                 {logs.length > 0 ? (
                   logs.map((log) => (
-                    <tr key={log.id} style={{ borderBottom: '1px solid #E5E7EB', fontSize: 13 }}>
-                      <td style={{ padding: '12px 16px', color: '#666' }}>
+                    <tr key={log.id} style={{ borderBottom: '1px solid var(--rule)', fontSize: 13 }}>
+                      <td style={{ padding: '12px 16px', color: 'var(--muted)' }}>
                         {new Date(log.createdAt).toLocaleString()}
                       </td>
                       <td style={{ padding: '12px 16px', fontWeight: 800 }}>
@@ -518,7 +474,7 @@ export default function ModerationView({ initialReports, initialLogs }: Props) {
                       <td style={{ padding: '12px 16px' }}>
                         {log.targetType} (<code>{log.targetId.slice(0, 8)}</code>)
                       </td>
-                      <td style={{ padding: '12px 16px', color: '#555' }}>
+                      <td style={{ padding: '12px 16px', color: 'var(--muted)' }}>
                         {log.details || '—'}
                       </td>
                     </tr>

@@ -170,7 +170,15 @@ export default function StudentsBrowser({
           ))}
         </div>
       ) : (
-        <p className="empty">No registered students found yet. When students sign in, their public profile will appear here.</p>
+        <div className="empty">
+          <h3>{currentUserId ? 'No matching students' : 'Meet your classmates'}</h3>
+          {currentUserId ? <button type="button" className="btn btn--outline" onClick={() => {
+            setSkill('All');
+            setQuery('');
+            setTeamOnly(false);
+          }}>Clear filters</button> :
+            <Link className="btn btn--primary" style={{marginTop: 12}} href="/auth/sign-in?next=/students">Sign in to view students</Link>}
+        </div>
       )}
 
       {selectedStudent && (

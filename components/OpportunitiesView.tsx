@@ -188,17 +188,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Top Filter and Search Bar */}
-      <div
-        style={{
-          border: '2px solid #1a1a1a',
-          borderRadius: 4,
-          padding: 16,
-          backgroundColor: '#fff',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 16,
-        }}
-      >
+      <div className="card opportunity-controls">
         <div
           style={{
             display: 'flex',
@@ -210,19 +200,9 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
         >
           {/* Search Box */}
           <div style={{ flex: '1 1 260px' }}>
-            <input
-              type="text"
-              placeholder="🔍 Search opportunities, companies, keywords..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                width: '100%',
-                padding: '10px 14px',
-                border: '2px solid #1a1a1a',
-                borderRadius: 4,
-                fontFamily: 'inherit',
-                fontSize: 14,
-              }}
+            <input type="search" className="input" aria-label="Search opportunities"
+              placeholder="Search opportunities or companies…" value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)} style={{width: '100%'}}
             />
           </div>
 
@@ -242,7 +222,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
               type="checkbox"
               checked={hideExpired}
               onChange={(e) => setHideExpired(e.target.checked)}
-              style={{ width: 16, height: 16, accentColor: '#1a1a1a' }}
+              style={{ width: 16, height: 16, accentColor: 'var(--ink)' }}
             />
             Hide expired deadlines
           </label>
@@ -278,17 +258,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                style={{
-                  padding: '6px 14px',
-                  borderRadius: 4,
-                  border: '2px solid #1a1a1a',
-                  backgroundColor: isSelected ? '#1a1a1a' : '#f4f4f4',
-                  color: isSelected ? '#fff' : '#1a1a1a',
-                  fontWeight: isSelected ? 700 : 500,
-                  fontSize: 13,
-                  cursor: 'pointer',
-                  transition: 'all 0.1s ease',
-                }}
+                className="filter-pill" aria-pressed={isSelected}
               >
                 {cat}
               </button>
@@ -301,12 +271,14 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {filtered.length === 0 ? (
           <div className="empty">
-            <h3>
-              No matching opportunities found
-            </h3>
-            <p>
-              Try clearing your search query or selecting a different category.
-            </p>
+            <h3>{opportunities.length ? 'No matching opportunities' : 'No openings yet'}</h3>
+            {opportunities.length ? (
+              <button type="button" className="btn btn--outline" onClick={() => {
+                setSelectedCategory('All');
+                setSearchQuery('');
+                setHideExpired(false);
+              }}>Clear filters</button>
+            ) : <p>New internships, competitions and fellowships will appear here.</p>}
           </div>
         ) : (
           filtered.map((opp) => {
@@ -319,9 +291,9 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
 
             return (
               <article
-                key={opp.id}
+                key={opp.id} className="opportunity-card"
                 style={{
-                  border: '1px solid var(--border)',
+                  border: 'var(--border)',
                   borderRadius: 14,
                   padding: 20,
                   backgroundColor: 'var(--card)',
@@ -350,7 +322,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                           fontSize: 11,
                           fontWeight: 700,
                           padding: '2px 8px',
-                          border: '1.5px solid #1a1a1a',
+                          border: '1px solid var(--rule)',
                           borderRadius: 4,
                           backgroundColor: '#E8F5E9',
                           textTransform: 'uppercase',
@@ -384,7 +356,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                             border: '1px solid rgba(239, 68, 68, 0.3)',
                             borderRadius: 6,
                             backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                            color: '#dc2626',
+                            color: 'var(--negative)',
                           }}
                         >
                           ⏳ Closing Soon
@@ -397,7 +369,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                             fontSize: 11,
                             fontWeight: 700,
                             padding: '3px 8px',
-                            border: '1px solid var(--border)',
+                            border: 'var(--border)',
                             borderRadius: 6,
                             backgroundColor: 'var(--panel)',
                             color: 'var(--muted)',
@@ -421,7 +393,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                     title={opp.isBookmarked ? 'Remove from bookmarks' : 'Bookmark this opportunity'}
                     style={{
                       padding: '6px 14px',
-                      border: '1px solid var(--border)',
+                      border: 'var(--border)',
                       borderRadius: 8,
                       backgroundColor: opp.isBookmarked ? 'rgba(245, 158, 11, 0.12)' : 'var(--panel)',
                       color: opp.isBookmarked ? '#b45309' : 'var(--ink)',
@@ -438,7 +410,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                 </div>
 
                 {/* Description */}
-                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#333' }}>
+                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'var(--ink)' }}>
                   {opp.description}
                 </p>
 
@@ -472,9 +444,9 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                           onClick={() => handleOpenPostModal(opp)}
                           style={{
                             padding: '6px 12px',
-                            border: '1.5px solid #1a1a1a',
+                            border: '1px solid var(--rule)',
                             borderRadius: 4,
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--card)',
                             fontSize: 12,
                             fontWeight: 600,
                             cursor: 'pointer',
@@ -486,7 +458,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                           onClick={() => handleDeleteOpportunity(opp.id)}
                           style={{
                             padding: '6px 12px',
-                            border: '1.5px solid #1a1a1a',
+                            border: '1px solid var(--rule)',
                             borderRadius: 4,
                             backgroundColor: '#ffebee',
                             color: '#c62828',
@@ -563,7 +535,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
           <div
             style={{
               backgroundColor: 'var(--card)',
-              border: '1px solid var(--border)',
+              border: 'var(--border)',
               borderRadius: 16,
               boxShadow: '0 20px 50px rgba(0, 0, 0, 0.2)',
               width: '100%',
@@ -629,13 +601,13 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                   style={{
                     width: '100%',
                     padding: '8px 12px',
-                    border: '2px solid #1a1a1a',
+                    border: '1px solid var(--rule)',
                     borderRadius: 4,
                   }}
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 12 }}>
                 <div>
                   <label style={{ display: 'block', fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
                     Organization / Company *
@@ -649,7 +621,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                     style={{
                       width: '100%',
                       padding: '8px 12px',
-                      border: '2px solid #1a1a1a',
+                      border: '1px solid var(--rule)',
                       borderRadius: 4,
                     }}
                   />
@@ -664,9 +636,9 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                     style={{
                       width: '100%',
                       padding: '8px 12px',
-                      border: '2px solid #1a1a1a',
+                      border: '1px solid var(--rule)',
                       borderRadius: 4,
-                      backgroundColor: '#fff',
+                      backgroundColor: 'var(--card)',
                     }}
                   >
                     <option value="Internships">Internships</option>
@@ -692,14 +664,14 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                   style={{
                     width: '100%',
                     padding: '8px 12px',
-                    border: '2px solid #1a1a1a',
+                    border: '1px solid var(--rule)',
                     borderRadius: 4,
                     fontFamily: 'inherit',
                   }}
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 12 }}>
                 <div>
                   <label style={{ display: 'block', fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
                     Application Link *
@@ -713,7 +685,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                     style={{
                       width: '100%',
                       padding: '8px 12px',
-                      border: '2px solid #1a1a1a',
+                      border: '1px solid var(--rule)',
                       borderRadius: 4,
                     }}
                   />
@@ -730,14 +702,14 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                     style={{
                       width: '100%',
                       padding: '8px 12px',
-                      border: '2px solid #1a1a1a',
+                      border: '1px solid var(--rule)',
                       borderRadius: 4,
                     }}
                   />
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 12 }}>
                 <div>
                   <label style={{ display: 'block', fontWeight: 700, fontSize: 13, marginBottom: 4 }}>
                     Location / Mode
@@ -750,7 +722,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                     style={{
                       width: '100%',
                       padding: '8px 12px',
-                      border: '2px solid #1a1a1a',
+                      border: '1px solid var(--rule)',
                       borderRadius: 4,
                     }}
                   />
@@ -767,7 +739,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                     style={{
                       width: '100%',
                       padding: '8px 12px',
-                      border: '2px solid #1a1a1a',
+                      border: '1px solid var(--rule)',
                       borderRadius: 4,
                     }}
                   />
@@ -780,7 +752,7 @@ export default function OpportunitiesView({ initialOpportunities, currentUser }:
                   onClick={() => setIsPosting(false)}
                   style={{
                     padding: '8px 16px',
-                    border: '1px solid var(--border)',
+                    border: 'var(--border)',
                     borderRadius: 8,
                     backgroundColor: 'var(--panel)',
                     color: 'var(--ink)',
