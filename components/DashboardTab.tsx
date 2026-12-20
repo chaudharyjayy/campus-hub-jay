@@ -1,5 +1,8 @@
 'use client';
 
+import MetricNumber from '@/components/MetricNumber';
+
+import Link from 'next/link';
 import { useState } from 'react';
 import type { DashboardStats } from '@/lib/db/dashboard';
 import type { Student } from '@/lib/types';
@@ -124,14 +127,14 @@ export default function DashboardTab({
           <div style={{ fontSize: 12, fontWeight: 700, color: '#b45309', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Leaderboard
           </div>
-          <div style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}>
+          <div className="metric-value" key={stats.leaderboardRank} style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}>
             {stats.leaderboardRank ? `#${stats.leaderboardRank}` : 'Unranked'}
           </div>
           <div style={{ fontSize: 12, color: 'var(--muted)' }}>
             {stats.leaderboardPoints ?? 0} pts earned ·{' '}
-            <a href="/leaderboard" style={{ color: 'var(--electric-blue)', textDecoration: 'none', fontWeight: 600 }}>
+            <Link href="/leaderboard" style={{ color: 'var(--electric-blue)', textDecoration: 'none', fontWeight: 600 }}>
               View Board →
-            </a>
+            </Link>
           </div>
         </div>
 
@@ -148,7 +151,7 @@ export default function DashboardTab({
           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--negative)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Dev Streak
           </div>
-          <div style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}>{stats.streakDays} Days</div>
+          <div className="metric-value" style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}><MetricNumber value={stats.streakDays} /> Days</div>
           <div style={{ fontSize: 12, color: 'var(--muted)' }}>Consecutive activity streak</div>
         </div>
 
@@ -165,7 +168,7 @@ export default function DashboardTab({
           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--electric-blue)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Projects Posted
           </div>
-          <div style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}>{stats.projectsCount}</div>
+          <div className="metric-value" style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}><MetricNumber value={stats.projectsCount} /></div>
           <div style={{ fontSize: 12, color: 'var(--muted)' }}>Shared in Showcase</div>
         </div>
 
@@ -182,8 +185,8 @@ export default function DashboardTab({
           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--positive)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Events Attended
           </div>
-          <div style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}>
-            {stats.eventsAttendedCount}
+          <div className="metric-value" style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}>
+            <MetricNumber value={stats.eventsAttendedCount} />
             <span style={{ fontSize: 16, fontWeight: 500, color: 'var(--muted)' }}> / {stats.eventsRegisteredCount}</span>
           </div>
           <div style={{ fontSize: 12, color: 'var(--muted)' }}>Attended vs Registered</div>
@@ -202,7 +205,7 @@ export default function DashboardTab({
           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Certificates
           </div>
-          <div style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}>{stats.certificatesCount}</div>
+          <div className="metric-value" style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}><MetricNumber value={stats.certificatesCount} /></div>
           <div style={{ fontSize: 12, color: 'var(--muted)' }}>Verified event completions</div>
         </div>
 
@@ -219,7 +222,7 @@ export default function DashboardTab({
           <div style={{ fontSize: 12, fontWeight: 700, color: '#7e22ce', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Accepted Answers
           </div>
-          <div style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}>{stats.acceptedAnswersCount}</div>
+          <div className="metric-value" style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}><MetricNumber value={stats.acceptedAnswersCount} /></div>
           <div style={{ fontSize: 12, color: 'var(--muted)' }}>Community solutions</div>
         </div>
 
@@ -236,7 +239,7 @@ export default function DashboardTab({
           <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
             Mentorships
           </div>
-          <div style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}>{stats.completedMentorshipCount}</div>
+          <div className="metric-value" style={{ fontSize: 28, fontWeight: 800, margin: '6px 0 2px 0' }}><MetricNumber value={stats.completedMentorshipCount} /></div>
           <div style={{ fontSize: 12, color: 'var(--muted)' }}>1:1 sessions completed</div>
         </div>
       </div>

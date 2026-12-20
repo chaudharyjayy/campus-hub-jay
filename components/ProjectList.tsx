@@ -1,7 +1,10 @@
 'use client';
 
+import { ViewTransition } from 'react';
+
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import CardGallery from '@/components/CardGallery';
 import type { CurrentUser } from '@/lib/auth';
 import type { Project } from '@/lib/types';
 import Card from './ui/Card';
@@ -369,10 +372,10 @@ export default function ProjectList({ initialProjects, currentUser }: Props) {
           }}>Clear filters</button>}
         </Card>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: 18 }}>
+        <CardGallery className="project-grid" label="projects">
           {filteredProjects.map((proj) => (
+            <ViewTransition key={proj.id} name={`project-${proj.id}`} share="campus-morph" default="none">
             <article
-              key={proj.id}
               className="card project-card"
               style={{
                 display: 'flex',
@@ -492,8 +495,9 @@ export default function ProjectList({ initialProjects, currentUser }: Props) {
                 </div>
               </div>
             </article>
+            </ViewTransition>
           ))}
-        </div>
+        </CardGallery>
       )}
     </div>
   );

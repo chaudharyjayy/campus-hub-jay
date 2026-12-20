@@ -10,6 +10,10 @@
   function update(event) {
     if (!mouse.matches || event.pointerType !== 'mouse') return hide();
     dot.style.translate = event.clientX + 'px ' + event.clientY + 'px';
+    const hint = event.target.closest('.gallery-track, [data-hint]');
+    const label = hint?.dataset.hint || (hint && !event.target.closest('button, input, select, textarea') ? 'Drag' : '');
+    if (label && dot.dataset.label !== label) dot.dataset.label = label;
+    if (!label && dot.hasAttribute('data-label')) delete dot.dataset.label;
     root.classList.add('mouse-active');
   }
 

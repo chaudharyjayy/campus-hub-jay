@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import CardGallery from '@/components/CardGallery';
 import type { CurrentUser } from '@/lib/auth';
 import { getPublishedNoticeboardEvents } from '@/lib/db/noticeboard-events';
 import { formatEventDateRange } from '@/lib/dates';
@@ -87,23 +88,26 @@ export default async function WelcomeExperience({
     <SmoothScroll>
       <div className={styles.welcomePage}>
         <Grain />
+        <div className={styles.flight} data-flight aria-hidden="true">
+          <div className={styles.cluster}><i /><i /><i /></div>
+        </div>
         <a className={styles.skipLink} href="#landing-main">Skip to main content</a>
         <Nav currentUser={currentUser} />
         <main id="landing-main" tabIndex={-1}>
         <section id="hero" className={styles.hero} aria-labelledby="welcome-title" data-nav-theme="light">
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}><span /> UGSOT · ADYPU</p>
-            <h1 id="welcome-title">Build your next idea <span>here.</span></h1>
+            <h1 id="welcome-title"><span>Build</span> <span>your</span> <span>next</span> <span>idea</span> <span>here.</span></h1>
             <p className={styles.heroDescription}>
               Meet students at UGSOT, find a team and share the projects you’re working on.
             </p>
             <div className={styles.heroActions}>
               {currentUser ? (
-                <Link href="/" className={styles.primaryButton}>
+                <Link href="/" data-magnetic className={styles.primaryButton}>
                   Go to Dashboard <span aria-hidden="true">→</span>
                 </Link>
               ) : (
-                <Link href="/auth/register" className={styles.primaryButton}>
+                <Link href="/auth/register" data-magnetic className={styles.primaryButton}>
                   Create account <span aria-hidden="true">↗</span>
                 </Link>
               )}
@@ -112,12 +116,13 @@ export default async function WelcomeExperience({
             <LiveClock />
           </div>
 
+          <div className={styles.camera}>
           <HeroFluid>
             <div className={styles.visualGrid} aria-hidden="true" />
             <span className={`${styles.orb} ${styles.orbBlue}`} data-parallax aria-hidden="true" />
             <span className={`${styles.orb} ${styles.orbCoral}`} data-parallax aria-hidden="true" />
             <span className={`${styles.orb} ${styles.orbMint}`} data-parallax aria-hidden="true" />
-            <div className={styles.visualLogo} data-parallax aria-hidden="true">
+            <div className={styles.visualLogo} data-hero-mark data-parallax aria-hidden="true">
               <LogoMark large />
             </div>
             <div className={styles.visualLabel}>
@@ -130,6 +135,7 @@ export default async function WelcomeExperience({
               <Link href="/community">Explore the community <span aria-hidden="true">↗</span></Link>
             </div>
           </HeroFluid>
+          </div>
         </section>
 
         <div className={styles.signalBar} data-nav-theme="dark" aria-label="CampusHub connects students through learning, building and sharing">
@@ -140,6 +146,7 @@ export default async function WelcomeExperience({
           <span>Share what you know</span>
         </div>
 
+        <div className={styles.story} data-story>
         <section
           className={styles.statement}
           aria-labelledby="statement-title"
@@ -160,6 +167,7 @@ export default async function WelcomeExperience({
           <span className={styles.statementMark} data-parallax aria-hidden="true">U</span>
         </section>
 
+        </div>
         <section id="destinations" className={styles.section} aria-labelledby="destinations-title" data-nav-theme="light">
           <div className={styles.sectionHeading}>
             <div>
@@ -172,7 +180,7 @@ export default async function WelcomeExperience({
             {destinations.map((destination) => (
               <Link
                 href={destination.href}
-                className={styles.destinationCard}
+                data-hint="Open" className={styles.destinationCard}
                 key={destination.number}
               >
                 <span className={styles.destinationNumber}>{destination.number}</span>
@@ -196,7 +204,7 @@ export default async function WelcomeExperience({
             </div>
             <p>Discover openings, ask a question or publish your work.</p>
           </div>
-          <div className={styles.showcaseGrid}>
+          <CardGallery featured className={styles.showcaseGrid} label="campus features">
             {showcases.map((showcase) => (
               <Link
                 href={showcase.href}
@@ -221,7 +229,7 @@ export default async function WelcomeExperience({
                 <span className={styles.showcaseArrow} aria-hidden="true">↗</span>
               </Link>
             ))}
-          </div>
+          </CardGallery>
         </section>
 
         <section className={styles.noticeboard} aria-labelledby="noticeboard-title" data-nav-theme="light">
@@ -267,14 +275,15 @@ export default async function WelcomeExperience({
 
         <section className={styles.closing} aria-labelledby="closing-title" data-nav-theme="dark">
           <p className={styles.sectionEyebrow}>Your next idea can start here</p>
-          <h2 id="closing-title">Make something that brings people together.</h2>
+          <div className={styles.finalMark} aria-hidden="true"><LogoMark /></div>
+          <h2 id="closing-title">Make something that brings people <span>together.</span></h2>
           <div className={styles.closingActions}>
             {currentUser ? (
-              <Link href="/" className={styles.primaryButton}>
+              <Link href="/" data-magnetic className={styles.primaryButton}>
                 Go to Dashboard <span aria-hidden="true">→</span>
               </Link>
             ) : (
-              <Link href="/auth/register" className={styles.primaryButton}>
+              <Link href="/auth/register" data-magnetic className={styles.primaryButton}>
                 Create account <span aria-hidden="true">↗</span>
               </Link>
             )}

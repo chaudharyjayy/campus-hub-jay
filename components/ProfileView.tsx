@@ -1,5 +1,7 @@
 'use client';
 
+import { ViewTransition } from 'react';
+
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, type FormEvent } from 'react';
@@ -281,7 +283,9 @@ export default function ProfileView({
         <div className="profile-card__body">
           <div className="profile-card__intro">
             <div style={{ position: 'relative', display: 'inline-block' }}>
+              <ViewTransition name={`person-${profile.id}`} share="campus-morph" default="none">
               <Avatar studentId={profile.id} name={profile.name} size="xl" />
+              </ViewTransition>
             </div>
             <h1 className="profile-card__name">{profile.name}</h1>
             <p className="profile-card__meta">{profile.branch} · {profile.year} · @{profile.handle}</p>

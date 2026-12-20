@@ -1,5 +1,7 @@
 'use client';
 
+import { ViewTransition } from 'react';
+
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -231,6 +233,7 @@ export default function ProjectDetailView({
       </div>
 
       {/* Main Project Hero Card */}
+      <ViewTransition name={`project-${project.id}`} share="campus-morph" default="none">
       <article className="card project-summary" style={{ padding: 'clamp(20px, 5vw, 32px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
         {/* Top Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
@@ -424,6 +427,7 @@ export default function ProjectDetailView({
           </div>
         )}
       </article>
+      </ViewTransition>
 
       {/* Collaboration Modal */}
       {showCollabModal && (

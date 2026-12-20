@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import MetricNumber from '@/components/MetricNumber';
+
+import { useState, useTransition, ViewTransition } from 'react';
 import Link from 'next/link';
 import type {
   LeaderboardEntry,
@@ -85,7 +87,7 @@ export default function LeaderboardView({
         const res = await fetch(`/api/leaderboard?${params.toString()}`);
         if (!res.ok) throw new Error('Failed to load leaderboard data.');
         const data = await res.json();
-        setEntries(data.entries || []);
+        startTransition(() => setEntries(data.entries || []));
         if (data.userPosition !== undefined) {
           setUserPosition(data.userPosition);
         }
@@ -651,17 +653,17 @@ export default function LeaderboardView({
                 {listEntries.map((entry) => {
                   const isCurrent = entry.userId === currentUserId;
                   return (
+                    <ViewTransition key={entry.userId} name={`rank-${entry.userId}`} default="campus-row">
                     <tr
-                      key={entry.userId}
                       style={{
                         borderBottom: '1px solid var(--rule)',
-                        backgroundColor: isCurrent ? 'var(--tint)' : 'var(--card)',
+                        backgroundColor: isCurrent ? 'var(--tint)' : undefined,
                         transition: 'background 0.1s ease',
                       }}
                     >
                       {/* Rank */}
                       <td style={{ padding: '14px 16px', fontWeight: 900, fontSize: 15 }}>
-                        #{entry.rank}
+                        <span className="metric-value" key={entry.rank}>#{entry.rank}</span>
                       </td>
 
                       {/* Student info */}
@@ -736,7 +738,7 @@ export default function LeaderboardView({
 
                       {/* Score */}
                       <td style={{ padding: '14px 16px', textAlign: 'right', fontWeight: 900, fontSize: 16 }}>
-                        {entry.score}
+                        <span className="metric-value"><MetricNumber value={entry.score} /></span>
                       </td>
 
                       {/* Organizer Moderation */}
@@ -762,6 +764,7 @@ export default function LeaderboardView({
                         </td>
                       )}
                     </tr>
+                    </ViewTransition>
                   );
                 })}
               </tbody>

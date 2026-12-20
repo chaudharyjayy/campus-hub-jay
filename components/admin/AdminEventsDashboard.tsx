@@ -1,5 +1,7 @@
 'use client';
 
+import MetricNumber from '@/components/MetricNumber';
+
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatEventDateRange } from '@/lib/dates';
@@ -200,19 +202,19 @@ export default function AdminEventsDashboard({ events, stats }: Props) {
             }}
           >
             <div className="card" style={{ padding: 20, textAlign: 'center' }}>
-              <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--electric-blue)' }}>{statsSummary.totalEvents}</div>
+              <div className="metric-value" style={{ fontSize: 28, fontWeight: 700, color: 'var(--electric-blue)' }}><MetricNumber value={statsSummary.totalEvents} /></div>
               <div style={{ fontSize: 13, opacity: 0.7 }}>Total Events</div>
             </div>
             <div className="card" style={{ padding: 20, textAlign: 'center' }}>
-              <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--positive)' }}>{statsSummary.publishedEvents}</div>
+              <div className="metric-value" style={{ fontSize: 28, fontWeight: 700, color: 'var(--positive)' }}><MetricNumber value={statsSummary.publishedEvents} /></div>
               <div style={{ fontSize: 13, opacity: 0.7 }}>Published</div>
             </div>
             <div className="card" style={{ padding: 20, textAlign: 'center' }}>
-              <div style={{ fontSize: 28, fontWeight: 700, color: '#f59e0b' }}>{statsSummary.draftEvents}</div>
+              <div className="metric-value" style={{ fontSize: 28, fontWeight: 700, color: '#f59e0b' }}><MetricNumber value={statsSummary.draftEvents} /></div>
               <div style={{ fontSize: 13, opacity: 0.7 }}>Drafts</div>
             </div>
             <div className="card" style={{ padding: 20, textAlign: 'center' }}>
-              <div style={{ fontSize: 28, fontWeight: 700, color: '#8b5cf6' }}>{statsSummary.totalRegistrations}</div>
+              <div className="metric-value" style={{ fontSize: 28, fontWeight: 700, color: '#8b5cf6' }}><MetricNumber value={statsSummary.totalRegistrations} /></div>
               <div style={{ fontSize: 13, opacity: 0.7 }}>Total Registrations</div>
             </div>
           </div>

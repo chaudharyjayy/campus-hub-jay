@@ -1,5 +1,7 @@
 'use client';
 
+import MetricNumber from '@/components/MetricNumber';
+
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { CampusEvent } from '@/lib/types';
@@ -165,25 +167,25 @@ export default function AttendanceTracker({ event, initialRecords }: Props) {
             <span style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>
               Total Registrations
             </span>
-            <div style={{ fontSize: 36, fontWeight: 800, marginTop: 4 }}>{totalCount}</div>
+            <div className="metric-value" style={{ fontSize: 36, fontWeight: 800, marginTop: 4 }}><MetricNumber value={totalCount} /></div>
           </div>
           <div className="card" style={{ padding: 18, textAlign: 'center', background: '#e6f7ec' }}>
             <span style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700, color: '#137333' }}>
               Present
             </span>
-            <div style={{ fontSize: 36, fontWeight: 800, marginTop: 4, color: '#137333' }}>{presentCount}</div>
+            <div className="metric-value" style={{ fontSize: 36, fontWeight: 800, marginTop: 4, color: '#137333' }}><MetricNumber value={presentCount} /></div>
           </div>
           <div className="card" style={{ padding: 18, textAlign: 'center', background: '#fdf2f2' }}>
             <span style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700, color: '#c5221f' }}>
               Absent
             </span>
-            <div style={{ fontSize: 36, fontWeight: 800, marginTop: 4, color: '#c5221f' }}>{absentCount}</div>
+            <div className="metric-value" style={{ fontSize: 36, fontWeight: 800, marginTop: 4, color: '#c5221f' }}><MetricNumber value={absentCount} /></div>
           </div>
           <div className="card" style={{ padding: 18, textAlign: 'center' }}>
             <span style={{ fontSize: 13, textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>
               Live Turnout
             </span>
-            <div style={{ fontSize: 36, fontWeight: 800, marginTop: 4 }}>{attendanceRate}%</div>
+            <div className="metric-value" style={{ fontSize: 36, fontWeight: 800, marginTop: 4 }}><MetricNumber value={attendanceRate} />%</div>
           </div>
         </div>
 

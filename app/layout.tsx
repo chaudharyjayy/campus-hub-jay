@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const currentUser = await getCurrentUser();
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning data-theme="light" data-intro-seen={currentUser ? 'true' : undefined}>
+    <html lang="en" style={{ viewTransitionName: "root" }} data-scroll-behavior="smooth" suppressHydrationWarning data-theme="light" data-intro-seen={currentUser ? 'true' : undefined}>
       <body className={`${inter.variable} ${spaceGrotesk.variable} ${jetBrainsMono.variable}`}>
         <Script id="intro-session-check" strategy="beforeInteractive">
           {`try {

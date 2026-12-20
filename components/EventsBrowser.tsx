@@ -1,6 +1,9 @@
 'use client';
 
+import { ViewTransition } from 'react';
+
 import Link from 'next/link';
+import CardGallery from '@/components/CardGallery';
 import { useMemo, useState } from 'react';
 import type { CampusEvent } from '@/lib/types';
 import { typeColors } from '@/lib/colors';
@@ -78,9 +81,10 @@ export default function EventsBrowser({
             <strong>{upcoming.length}</strong> {upcoming.length === 1 ? 'upcoming event' : 'upcoming events'}
           </p>
           {upcoming.length > 0 ? (
-            <div className="event-grid">
+            <CardGallery className="event-grid" label="events">
               {upcoming.map((e) => (
-                <article id={`event-${e.id}`} key={e.id} className="event-card">
+                <ViewTransition key={e.id} name={`event-${e.id}`} share="campus-morph" default="none">
+                <article id={`event-${e.id}`} className="event-card">
                   {e.imageUrl && (
                     <div
                       style={{
@@ -143,8 +147,9 @@ export default function EventsBrowser({
                     </div>
                   </div>
                 </article>
+                </ViewTransition>
               ))}
-            </div>
+            </CardGallery>
           ) : (
             !eventListingsUnavailable && (
               <div className="empty">

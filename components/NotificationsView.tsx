@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { startTransition, useRef, useState, ViewTransition } from 'react';
 import Link from 'next/link';
 import type { AppNotification, NotificationPreferences, NotificationType } from '@/lib/types';
 
@@ -38,39 +38,41 @@ export default function NotificationsView({
   const [savingPrefs, setSavingPrefs] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
 
+  const [readError, setReadError] = useState('');
+  const swipe = useRef<{ x: number; y: number; id: string } | null>(null);
   const unreadCount = notifications.filter((n) => !n.isRead).length;
   const displayedNotifications = filter === 'unread' ? notifications.filter((n) => !n.isRead) : notifications;
 
   const handleMarkRead = async (id: string) => {
-    // Optimistic update
-    setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
-    );
-
+    setReadError('');
     try {
-      await fetch('/api/notifications', {
+      const response = await fetch('/api/notifications', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'mark_read', notificationId: id }),
       });
+      if (!response.ok || !(await response.json()).success) throw new Error();
+      startTransition(() => setNotifications(prev =>
+        prev.map(n => n.id === id ? { ...n, isRead: true } : n)
+      ));
     } catch {
-      // Revert if error
+      setReadError('Could not mark the notification as read. Try again.');
     }
   };
 
   const handleMarkAllRead = async () => {
     setMarkingAll(true);
-    // Optimistic update
-    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-
+    setReadError('');
     try {
-      await fetch('/api/notifications', {
+      const response = await fetch('/api/notifications', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'mark_all_read' }),
       });
+      if (!response.ok || !(await response.json()).success) throw new Error();
+      startTransition(() => setNotifications(prev => prev.map(n => ({ ...n, isRead: true }))));
     } catch {
-      // Continue
+      setReadError('Could not mark all notifications as read. Try again.');
     } finally {
       setMarkingAll(false);
     }
@@ -102,7 +104,7 @@ export default function NotificationsView({
           <button
             type="button"
             aria-pressed={filter === 'all'}
-            onClick={() => setFilter('all')}
+            onClick={() => startTransition(() => setFilter('all'))}
           >
             All ({notifications.length})
           </button>
@@ -110,7 +112,7 @@ export default function NotificationsView({
           <button
             type="button"
             aria-pressed={filter === 'unread'}
-            onClick={() => setFilter('unread')}
+            onClick={() => startTransition(() => setFilter('unread'))}
           >
             Unread ({unreadCount})
           </button>
@@ -207,6 +209,7 @@ export default function NotificationsView({
         </section>
       )}
 
+      {readError && <p role="alert" className="form-error">{readError}</p>}
       {displayedNotifications.length > 0 ? (
         <div className="notification-list" aria-live="polite">
           {displayedNotifications.map((n) => {
@@ -219,8 +222,22 @@ export default function NotificationsView({
             });
 
             return (
+              <ViewTransition key={n.id} name={`notice-${n.id}`} default="campus-row">
               <div
-                key={n.id}
+                onPointerDown={event => {
+                  if (event.pointerType !== 'touch' || n.isRead || !event.isPrimary ||
+                      (event.target as Element).closest('a,button')) return;
+                  swipe.current = { x: event.clientX, y: event.clientY, id: n.id };
+                }}
+                onPointerCancel={() => { swipe.current = null; }}
+                onPointerUp={event => {
+                  const start = swipe.current;
+                  swipe.current = null;
+                  if (!start || start.id !== n.id || event.pointerType !== 'touch' || n.isRead) return;
+                  if (start.x - event.clientX > 90 && Math.abs(start.y - event.clientY) < 36) {
+                    void handleMarkRead(n.id);
+                  }
+                }}
                 className={`notification-item${n.isRead ? '' : ' notification-item--unread'}`}
               >
                 <div className="notification-item__body">
@@ -261,6 +278,7 @@ export default function NotificationsView({
                   </button>
                 )}
               </div>
+              </ViewTransition>
             );
           })}
         </div>

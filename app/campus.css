@@ -39,6 +39,7 @@
 }
 ::selection { background: var(--mint); color: #191b22 }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 4px }
+body:has(.site-layout--landing) { overflow-x: clip }
 body { --display: var(--font-space-grotesk), sans-serif; --mono: var(--font-jetbrains-mono), monospace; font-size: 15px; line-height: 1.55 }
 body .topbar {
   display: grid; grid-template-columns: minmax(0,1fr); align-items: center;
@@ -210,7 +211,7 @@ body .route-content, body .route-transition { animation: none }
   @supports (animation-timeline: view()) {
     .hero .orbit { animation: deepen linear both; animation-timeline: view(); animation-range: exit 0% exit 100% }
     .orbit-coil { animation: spiral linear both; animation-timeline: view(); animation-range: exit 0% exit 100% }
-    .page :is(.event-card,.post-card,.student-card,.project-card,.mentor-card,.opportunity-card,.today-panel,.notification-item), [data-campus-reveal] {
+    .page :is(.event-card,.post-card,.student-card,.project-card,.mentor-card,.opportunity-card,.today-panel,.notification-item,.profile-section), [data-campus-reveal] {
       animation: surface-in linear backwards;
       animation-timeline: view();
       animation-range: entry 0% entry 80px;
@@ -468,12 +469,12 @@ body .scroll-progress { height: 2px }
   .page :is(.empty, .composer, .notification-preferences, .calendar, .profile-edit, .setup-panel, .attendance-header-card, .hackathon-overview), .project-summary, .page .profile-card__body {
     animation: campus-rise .44s var(--ease-enter) backwards;
   }
-  .page .metric-grid > .card, .page .podium-col {
+  .page .metric-grid > div, .page .podium-col {
     animation: campus-rise .5s var(--ease-enter) backwards;
   }
-  .metric-grid > .card:nth-child(2), .page .podium-rank-2 { animation-delay: .06s }
-  .metric-grid > .card:nth-child(3), .page .podium-rank-3 { animation-delay: .12s }
-  .metric-grid > .card:nth-child(n+4) { animation-delay: .18s }
+  .metric-grid > div:nth-child(2), .page .podium-rank-2 { animation-delay: .06s }
+  .metric-grid > div:nth-child(3), .page .podium-rank-3 { animation-delay: .12s }
+  .metric-grid > div:nth-child(n+4) { animation-delay: .18s }
   .intro-screen .intro-screen__title { animation: reveal-type .62s .08s var(--ease-enter) backwards }
   .intro-screen .intro-screen__tagline { animation: campus-rise .48s .24s var(--ease-enter) backwards }
   .intro-screen .intro-screen__actions { animation: campus-rise .44s .34s var(--ease-enter) backwards }
@@ -551,4 +552,198 @@ body .scroll-progress { height: 2px }
 }
 @media print {
   #mouse-dot, .scroll-progress { display: none !important }
+}
+
+/* One shell across routes. The iris never takes focus or captures a click. */
+.route-iris {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100000;
+  place-items: center;
+  background: var(--electric-blue);
+  clip-path: circle(0%);
+}
+.route-iris > span {
+  background: white;
+  background-clip: text;
+  scale: 1.5;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .route-iris { display: grid }
+  .route-iris--intro { animation: campus-open .62s var(--ease-enter) }
+  .route-iris--intro > span { animation: mark-arrive .62s var(--ease-enter) }
+}
+@keyframes campus-open {
+  0%, 24% { clip-path: circle(72% at 50% 50%) }
+  to { clip-path: circle(0% at var(--mark-x,50%) var(--mark-y,50%)) }
+}
+@keyframes mark-arrive {
+  from { opacity: 0; rotate: -18deg; scale: .8 }
+  24% { opacity: 1; rotate: 0deg; scale: 1.7; translate: 0 0 }
+  to { translate: calc(var(--mark-x,50vw) - 50vw) calc(var(--mark-y,50vh) - 50vh); scale: 3 }
+}
+
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,280px),1fr)); gap: 18px }
+.gallery { min-width: 0; max-width: 1296px; margin-inline: auto }
+.gallery-tools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-block: 12px }
+.gallery-tools button {
+  border-radius: 99px;
+  border: var(--border);
+  background: var(--card);
+  color: var(--ink);
+  font: 600 14px var(--font-dm-sans), sans-serif;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 12px;
+}
+.gallery-tools button[aria-label] { font-size: 21px }
+.gallery-tools button:disabled { opacity: .4 }
+.gallery-tools button:is([aria-pressed=true],:enabled:hover) { background: var(--ink); color: var(--canvas) }
+.gallery .gallery-track {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  overflow-x: auto;
+  padding: 16px clamp(6%, calc(36% - 110px), 21%);
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+.gallery-track > * { scroll-snap-align: center; min-width: 0 }
+.gallery-track[data-dragging] { scroll-snap-type: none; scroll-behavior: auto; user-select: none }
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-track { scroll-behavior: smooth }
+  .gallery-tools button { transition: scale .24s var(--ease-action), background-color .2s, color .2s }
+  .gallery-tools button:active { scale: .93 }
+  .page .gallery-track > article { animation: campus-rise .32s var(--ease-enter) backwards }
+  .notification-item { transition: background-color .36s, border-color .36s }
+  .page :is(.project-card,.event-card) img { transition: scale .56s var(--ease-enter) }
+  .page :is(.project-card,.event-card):hover img { scale: 1.035 }
+  .site-footer nav a { transition: translate .24s var(--ease-action) }
+  .site-footer nav a:hover { translate: 0 -2px }
+  .page :is(.filter-pill,.toggle-btn)[aria-pressed=true] { animation: filter-settle .28s var(--ease-action) }
+  @supports (animation-timeline: view()) {
+    .site-footer > * {
+      animation: campus-rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes filter-settle { 35% { scale: .95 } 75% { scale: 1.025 } }
+#mouse-dot[data-label]::after {
+  content: attr(data-label);
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  font: 600 12px/1 var(--font-dm-sans),sans-serif;
+  padding: 7px 11px;
+  background: white;
+  color: black;
+  border-radius: 99px;
+}
+@media print {
+  .gallery-tools { display: none }
+  .gallery .gallery-track { display: block; overflow: visible }
+}
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-copy .btn--primary, .topbar-signin {
+    transform: translate(var(--magnetic-x,0px),var(--magnetic-y,0px));
+    transition: transform .32s var(--ease-action), background-color .2s, color .2s;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page tbody tr { transition: background-color .2s }
+  .page tbody tr:is(:hover,:focus-within) { background-color: var(--tint) }
+  .page :is(.form-success,.form-error,.ui-toast,.notification-item__new) { animation: campus-rise .24s var(--ease-enter) backwards }
+  .page .metric-value { animation: metric-update .36s var(--ease-action) backwards }
+  .site-rail a[aria-current=page] svg { animation: filter-settle .4s var(--ease-action) }
+  .notification-item:not(.notification-item--unread) .notification-item__icon { opacity: .72 }
+  .notification-item__icon { transition: opacity .3s }
+  @supports (animation-timeline: view()) {
+    .page :is(.student-card, .event-card, .project-card, .mentor-card, .opportunity-card):nth-child(3n+2) { animation-range-end: entry 105px }
+    .page :is(.student-card, .event-card, .project-card, .mentor-card, .opportunity-card):nth-child(3n+3) { animation-range-end: entry 130px }
+  }
+}
+.metric-value { font-variant-numeric: tabular-nums }
+span.metric-value { display: inline-block }
+@keyframes metric-update {
+  from { opacity: .4; translate: 0 .25em; clip-path: inset(0 0 85%) }
+  to { clip-path: inset(-10%) }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .route-marker { position: fixed; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none }
+  ::view-transition-group(.route-change) { animation-duration: .62s }
+  ::view-transition-group(.campus-morph) { animation-duration: .6s; animation-timing-function: var(--ease-enter); z-index: 2 }
+  ::view-transition-group(.campus-row) { animation-duration: .32s; animation-timing-function: var(--ease-action) }
+  ::view-transition-old(.campus-row):only-child { animation: leave-row .22s ease-in both }
+  ::view-transition-new(.campus-row):only-child { animation: campus-rise .24s var(--ease-enter) both }
+  .auth-form .auth-field:focus-within { translate: 0 -2px }
+  .auth-form .auth-field { transition: translate .26s var(--ease-action) }
+}
+@keyframes leave-row { to { opacity: 0; translate: 24px 0; scale: .98 } }
+@media (prefers-reduced-motion: reduce) {
+  #app-content *, #app-content *::before, #app-content *::after { animation-delay: 0s !important; transition-delay: 0s !important }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important }
+}
+
+::view-transition { pointer-events: none }
+@media (prefers-reduced-motion: no-preference) {
+  .page .hero .orbit, .route-content [data-magnetic] {
+    transition-timing-function: linear(0, .42 15%, .88 32%, 1.05 55%, 1 100%);
+  }
+  .page .notification-item { touch-action: pan-y pinch-zoom }
+  .page .notification-item__mark-read:active { scale: .88 }
+  @supports (animation-timeline: view(inline)) {
+    .gallery-track > * > img, .gallery-track [data-parallax] {
+      animation: gallery-depth linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+@keyframes gallery-depth { from { translate: 7px 0 } to { translate: -7px 0 } }
+@media (prefers-reduced-motion: no-preference) {
+  .loading-state { animation: campus-rise .35s .36s var(--ease-action) backwards }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery .gallery-track > * {
+    rotate: var(--drag-angle, 0deg);
+    transition: rotate .32s var(--ease-action), translate .24s, border-color .24s, box-shadow .24s;
+  }
+  .gallery .gallery-track[data-dragging] > * { transition-duration: .1s }
+  @supports (animation-timeline: view(inline)) {
+    .gallery .gallery-track > * {
+      animation: gallery-focus linear both;
+      animation-timeline: view(inline);
+    }
+  }
+  .gallery-track > :focus-visible { outline-offset: -4px }
+  .page .hero .orbit-sun { filter: drop-shadow(0 7px 5px #171b4b1c) }
+  .page .hero .orbit-coil { transform-origin: center }
+}
+@keyframes gallery-focus {
+  0%,100% { scale: .9; opacity: .65 }
+  45%,55% { scale: 1; opacity: 1 }
+}
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal !important }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .page .hero:hover .orbit-track circle { transform: translate(4px,-3px) }
+  .page .hero .orbit-track circle { transition: transform .64s var(--ease-enter) }
+  .page .hero .orbit-sun { transition: filter .48s var(--ease-action) }
+  .page .hero:hover .orbit-sun { filter: drop-shadow(0 10px 8px #171b4b38) }
+}
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.gallery-track > article, .student-card, .mentor-card, [data-hint]) {
+    transition: transform .48s var(--ease-enter), box-shadow .28s, border-color .28s, translate .28s;
+  }
+  :is(.gallery-track:not([data-dragging]) > article, .student-card, .mentor-card, [data-hint]):hover {
+    transform: perspective(1100px) var(--lift, rotateX(0deg));
+    background-image: radial-gradient(circle at var(--light-x,50%) var(--light-y,30%), #ffffff17, transparent 64%);
+  }
 }

@@ -327,7 +327,7 @@
   letter-spacing: -0.075em;
 }
 
-.hero h1 > span {
+.hero h1 > span:last-child {
   color: var(--electric-blue);
 }
 
@@ -380,6 +380,8 @@
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+
+.camera { min-width: 0 }
 
 .heroVisual {
   position: relative;
@@ -761,7 +763,7 @@
     inset 0 1px color-mix(in srgb, var(--canvas) 80%, transparent);
   -webkit-backdrop-filter: blur(16px) saturate(1.1);
   backdrop-filter: blur(16px) saturate(1.1);
-  transition: box-shadow 220ms ease, border-color 220ms ease;
+  transition: box-shadow 220ms ease, border-color 220ms ease, rotate .4s var(--ease-action);
 }
 
 .showcasePreview::before {
@@ -1350,20 +1352,26 @@
 .heroVisual[data-fluid-active='true']:hover::after { opacity: 1 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .heroCopy > * {
-    animation: enterCopy .78s cubic-bezier(.2,.75,.2,1) backwards;
-  }
-  .heroCopy h1 { animation-delay: .1s }
-  .heroDescription { animation-delay: .2s }
-  .heroActions { animation-delay: .3s }
-  .heroVisual { animation: openLens 1.05s cubic-bezier(.2,.75,.2,1) backwards }
-  .visualCard { animation: enterCopy .7s .48s backwards }
+  .heroCopy > :not(h1) { animation: enterCopy .58s .28s var(--ease-enter) backwards }
   .hero h1 > span {
+    display: inline-block;
+    transform-origin: left bottom;
+    animation: lineIn .72s var(--ease-enter) backwards;
+    animation-delay: calc(.34s + var(--line, 0) * .09s);
+  }
+  .heroCopy .heroDescription { animation-delay: .62s }
+  .heroCopy .heroActions { animation-delay: .71s }
+  .heroVisual { animation: openLens .92s .21s var(--ease-enter) backwards }
+  .visualCard { animation: enterCopy .62s .65s var(--ease-enter) backwards }
+  .hero h1 > span:last-child {
     color: transparent;
     background: linear-gradient(105deg, var(--electric-blue) 30%, #788bff, var(--electric-blue) 70%);
     background-size: 300% 100%;
     background-clip: text;
-    animation: inkSweep 1.5s .48s both;
+    animation-name: lineIn, inkSweep;
+    animation-duration: .72s, 1.25s;
+    animation-delay: calc(.34s + var(--line, 0) * .09s), .72s;
+    animation-fill-mode: backwards, both;
   }
 }
 
@@ -1372,7 +1380,7 @@
   to { opacity: 1; translate: 0 0; clip-path: inset(-12%) }
 }
 @keyframes openLens {
-  from { clip-path: circle(0% at 50% 50%); }
+  from { clip-path: circle(4%); rotate: -6deg; scale: .83 }
   to { clip-path: circle(72% at 50% 50%) }
 }
 @keyframes inkSweep {
@@ -1424,6 +1432,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
+    .closing h2 {
+      animation: closingReveal linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
     .sectionHeading, .noticeboard, .closingActions {
       animation: riseIn linear both;
       animation-timeline: view();
@@ -1436,3 +1449,117 @@
   from { translate: 0 18px }
   to { translate: 0 0 }
 }
+
+@keyframes closingReveal {
+  from { clip-path: inset(0 0 100%); translate: 0 26px; scale: .96 }
+  to { clip-path: inset(-10%); translate: 0 0; scale: 1 }
+}
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .visualLogo, .orb {
+    translate: var(--orbit-x,0px) var(--orbit-y,0px);
+    rotate: var(--bank,0deg);
+  }
+  .orbBlue, .orbMint {
+    translate: calc(-1.5 * var(--orbit-x,0px)) calc(-1.5 * var(--orbit-y,0px));
+  }
+  .orbCoral { translate: calc(1.8 * var(--orbit-x,0px)) calc(.7 * var(--orbit-y,0px)) }
+}
+
+@keyframes lineIn {
+  from { clip-path: inset(0 -6% 105%); translate: 0 .65em; rotate: 2deg; opacity: .25 }
+  to { clip-path: inset(-16% -6%); translate: 0 0; rotate: 0deg }
+}
+@media (min-width: 960px) and (min-height: 650px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .story { background: var(--ink); min-height: 154svh }
+  .story .statement { position: sticky; top: 0; min-height: 100svh }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visualLogo { box-shadow: calc(-.6 * var(--orbit-x,0px)) calc(12px - var(--orbit-y,0px)) 36px #252a5019 }
+  .closing { position: relative; overflow: clip; isolation: isolate }
+  .closing::before {
+    content: '';
+    position: absolute;
+    width: min(70vw, 620px);
+    aspect-ratio: 1;
+    border: 1px solid #ffffff20;
+    border-radius: 50%;
+    z-index: -1;
+    box-shadow: 0 0 0 48px #ffffff04, 0 0 0 96px #ffffff03;
+  }
+  @supports (animation-timeline: view()) {
+    .closing::before, .footer nav a {
+      animation: finale linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+    .footer nav a:nth-child(even) { animation-range-start: entry 22% }
+  }
+}
+@keyframes finale { from { opacity: .2; scale: .83; translate: 0 15px } }
+
+.flight, .finalMark { display: none }
+@media (prefers-reduced-motion: no-preference) {
+  .finalMark { display: grid; place-items: center; order: -1; margin-bottom: 14px }
+  .visualCard { backdrop-filter: blur(16px) saturate(1.18); box-shadow: inset 0 1px 1px #fff9, 0 14px 30px #19214712 }
+  .orb { box-shadow: inset 10px 14px 20px #ffffff52, inset -14px -16px 26px #12163932 }
+  .orb::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(circle at calc(33% + var(--orbit-x,0px)) calc(26% + var(--orbit-y,0px)), #fff7, transparent 29%);
+  }
+  @media (forced-colors: none) {
+    .closing h2 span {
+      color: transparent;
+      background: radial-gradient(ellipse at 50% 100%, var(--mint), var(--canvas) 42%) 0% 50% / 250% 180%;
+      background-clip: text;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .closing h2 span {
+      animation: inkSweep linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 65%;
+    }
+  }
+}
+@media (min-width: 701px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .flight {
+    display: block; position: fixed; top: 0; left: 0; z-index: 3;
+    opacity: 0; pointer-events: none; perspective: 750px;
+    width: 130px; height: 130px; margin: -65px;
+  }
+  .cluster { position: absolute; inset: 0; transform-style: preserve-3d }
+  .cluster i {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle at 32% 24%, #ffffff70, transparent 32%),
+      radial-gradient(circle at 46% 42%, var(--sphere) 36%, color-mix(in srgb,var(--sphere),#14142e 44%));
+    --sphere: var(--electric-blue);
+  }
+  .cluster i:nth-child(2) { inset: 32%; --sphere: var(--mint) }
+  .cluster i:nth-child(3) { inset: 39%; --sphere: var(--coral) }
+}
+@media (max-width: 700px), (pointer: coarse) {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .destinationCard, .finalMark, .statementMark {
+        animation: mobile-arrive linear backwards;
+        animation-timeline: view();
+        animation-range: entry 0% entry 65%;
+      }
+      .statementMark { animation-direction: reverse; animation-range: exit 0% exit 100% }
+    }
+  }
+}
+@keyframes mobile-arrive { from { opacity: .64; translate: 0 20px; scale: .96 } }
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .showcaseCard::after {
+    content: ''; position: absolute; inset: 0; opacity: 0;
+    pointer-events: none; transition: opacity .35s;
+    background: radial-gradient(circle at var(--light-x,50%) var(--light-y,30%), #ffffff24, transparent 55%);
+  }
+  .showcaseCard:hover::after { opacity: 1 }
+  .showcaseCard:hover .showcasePreview { rotate: -1.2deg }
+  .orb::before { animation: glint 5s ease-in-out infinite alternate }
+  .orbCoral::before { animation-delay: -2s }
+  .orbMint::before { animation-delay: -3s }
+}
+@keyframes glint { from { opacity: .4; rotate: -15deg } to { opacity: .95; rotate: 22deg } }
