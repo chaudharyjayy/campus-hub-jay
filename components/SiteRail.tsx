@@ -7,7 +7,6 @@ import { getVisibleSiteNavigationGroups } from './site-navigation';
 
 const symbols: Record<string, string> = {
   '/': 'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
-  '/welcome': 'M12 2v20M2 12h20M5 5l14 14M19 5 5 19',
   '/projects': 'M3 4h7l2 3h9v13H3Z M3 10h18',
   '/events': 'M3 5h18v16H3Z M3 10h18M8 3v4m8-4v4M8 15h2m4 0h2',
   '/students': 'M15 20a6 6 0 0 0-12 0M9 4a4 4 0 1 0 .01 0M16 5a3.5 3.5 0 0 1 0 7M17 15q4 1 4 5',

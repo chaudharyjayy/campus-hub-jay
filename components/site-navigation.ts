@@ -10,7 +10,6 @@ export const siteNavigationGroups: { label: string; items: SiteNavigationItem[] 
     label: 'Explore',
     items: [
       { href: '/', label: 'Home' },
-      { href: '/welcome', label: 'Welcome' },
       { href: '/projects', label: 'Projects' },
       { href: '/events', label: 'Events' },
       { href: '/students', label: 'Students' },
