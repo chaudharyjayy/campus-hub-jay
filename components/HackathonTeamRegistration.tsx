@@ -299,7 +299,7 @@ export default function HackathonTeamRegistration({
                   alignItems: 'center',
                   gap: 12,
                   paddingTop: 8,
-                  borderTop: '1px solid var(--border)',
+                  borderTop: 'var(--border)',
                 }}
               >
                 <div>
@@ -419,7 +419,7 @@ export default function HackathonTeamRegistration({
                       alignItems: 'center',
                       gap: 10,
                       paddingTop: 6,
-                      borderTop: '1px solid var(--border)',
+                      borderTop: 'var(--border)',
                     }}
                   >
                     <div>
@@ -448,7 +448,7 @@ export default function HackathonTeamRegistration({
           )}
         </div>
       ) : !isRegistered ? (
-        <div className="team-card" style={{ border: '1px dashed var(--border)' }}>
+        <div className="team-card" style={{ border: '1px dashed var(--rule)' }}>
           <p style={{ margin: 0, fontWeight: 600 }}>Registration required before team formation</p>
           <p className="muted-note" style={{ marginTop: 6, marginBottom: 0 }}>
             Complete <strong>Step 1: Register for this event</strong> in the overview card above. Once registered, you can form a team with your team name and invite other students.
@@ -519,7 +519,7 @@ export default function HackathonTeamRegistration({
                   style={{
                     padding: 16,
                     borderRadius: 12,
-                    border: isMyTeam ? '2px solid var(--accent, #3b82f6)' : '1px solid var(--border)',
+                    border: isMyTeam ? '2px solid var(--accent, #3b82f6)' : 'var(--border)',
                     background: isMyTeam ? 'rgba(59, 130, 246, 0.04)' : 'var(--canvas)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -567,7 +567,7 @@ export default function HackathonTeamRegistration({
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, borderTop: '1px solid var(--border)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8, borderTop: 'var(--border)' }}>
                     {isMyTeam ? (
                       <span style={{ fontSize: 12, fontWeight: 700, color: '#059669' }}>
                         ✓ {isLeader ? 'You are the leader' : 'You are in this team'}

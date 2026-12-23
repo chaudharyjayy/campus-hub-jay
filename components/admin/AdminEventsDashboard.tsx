@@ -1,5 +1,7 @@
 'use client';
 
+import MetricNumber from '@/components/MetricNumber';
+
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatEventDateRange } from '@/lib/dates';
@@ -73,7 +75,7 @@ function emptyForm(): FormState {
 
 const typeColors: Record<string, string> = {
   hackathon: '#8b5cf6',
-  event: '#3b82f6',
+  event: 'var(--electric-blue)',
 };
 
 type TabId = 'overview' | 'create' | 'registrations';
@@ -163,7 +165,7 @@ export default function AdminEventsDashboard({ events, stats }: Props) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: 8, borderBottom: '1px solid var(--ink)', paddingBottom: 12 }}>
+      <div className="section-switch" role="group" aria-label="Manage events">
         {(
           [
             { id: 'overview', label: 'Overview' },
@@ -174,9 +176,8 @@ export default function AdminEventsDashboard({ events, stats }: Props) {
           <button
             key={tab.id}
             type="button"
-            className={activeTab === tab.id ? 'btn btn--primary' : 'btn btn--ghost'}
+            aria-pressed={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
-            style={{ fontSize: 14, fontWeight: 500 }}
           >
             {tab.label}
           </button>
@@ -194,26 +195,26 @@ export default function AdminEventsDashboard({ events, stats }: Props) {
         <section style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           {/* Stats Cards */}
           <div
-            style={{
+            className="metric-grid" style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))',
               gap: 16,
             }}
           >
             <div className="card" style={{ padding: 20, textAlign: 'center' }}>
-              <div style={{ fontSize: 28, fontWeight: 700, color: '#3b82f6' }}>{statsSummary.totalEvents}</div>
+              <div className="metric-value" style={{ fontSize: 28, fontWeight: 700, color: 'var(--electric-blue)' }}><MetricNumber value={statsSummary.totalEvents} /></div>
               <div style={{ fontSize: 13, opacity: 0.7 }}>Total Events</div>
             </div>
             <div className="card" style={{ padding: 20, textAlign: 'center' }}>
-              <div style={{ fontSize: 28, fontWeight: 700, color: '#10b981' }}>{statsSummary.publishedEvents}</div>
+              <div className="metric-value" style={{ fontSize: 28, fontWeight: 700, color: 'var(--positive)' }}><MetricNumber value={statsSummary.publishedEvents} /></div>
               <div style={{ fontSize: 13, opacity: 0.7 }}>Published</div>
             </div>
             <div className="card" style={{ padding: 20, textAlign: 'center' }}>
-              <div style={{ fontSize: 28, fontWeight: 700, color: '#f59e0b' }}>{statsSummary.draftEvents}</div>
+              <div className="metric-value" style={{ fontSize: 28, fontWeight: 700, color: '#f59e0b' }}><MetricNumber value={statsSummary.draftEvents} /></div>
               <div style={{ fontSize: 13, opacity: 0.7 }}>Drafts</div>
             </div>
             <div className="card" style={{ padding: 20, textAlign: 'center' }}>
-              <div style={{ fontSize: 28, fontWeight: 700, color: '#8b5cf6' }}>{statsSummary.totalRegistrations}</div>
+              <div className="metric-value" style={{ fontSize: 28, fontWeight: 700, color: '#8b5cf6' }}><MetricNumber value={statsSummary.totalRegistrations} /></div>
               <div style={{ fontSize: 13, opacity: 0.7 }}>Total Registrations</div>
             </div>
           </div>
@@ -363,7 +364,7 @@ export default function AdminEventsDashboard({ events, stats }: Props) {
             </div>
 
             {/* Common Options */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 12 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <label style={{ fontSize: 13, opacity: 0.8 }}>Category</label>
                 <select
@@ -415,7 +416,7 @@ export default function AdminEventsDashboard({ events, stats }: Props) {
             </div>
 
             {/* Dates */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 12 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <label style={{ fontSize: 13, opacity: 0.8 }}>Start Date</label>
                 <input
@@ -450,7 +451,7 @@ export default function AdminEventsDashboard({ events, stats }: Props) {
 
             {/* Hackathon-specific fields */}
             {form.event_type === 'hackathon' && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: 12 }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   <label style={{ fontSize: 13, opacity: 0.8 }}>Min Team Size</label>
                   <input
@@ -527,7 +528,7 @@ export default function AdminEventsDashboard({ events, stats }: Props) {
               </div>
 
               <div className="card" style={{ padding: 20 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 16, textAlign: 'center' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 120px), 1fr))', gap: 16, textAlign: 'center' }}>
                   <div>
                     <div style={{ fontSize: 24, fontWeight: 600 }}>{eventStats?.totalRegistrations || 0}</div>
                     <div style={{ fontSize: 12, opacity: 0.7 }}>Total Registrations</div>
@@ -557,7 +558,7 @@ export default function AdminEventsDashboard({ events, stats }: Props) {
                           style={{
                             height: '100%',
                             width: `${Math.min(100, ((eventStats?.totalRegistrations || 0) / selectedEvent.capacity) * 100)}%`,
-                            background: (eventStats?.totalRegistrations || 0) > selectedEvent.capacity * 0.8 ? '#10b981' : '#3b82f6',
+                            background: (eventStats?.totalRegistrations || 0) > selectedEvent.capacity * 0.8 ? 'var(--positive)' : 'var(--electric-blue)',
                           }}
                         />
                       </div>

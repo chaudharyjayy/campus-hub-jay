@@ -1,5 +1,7 @@
 'use client';
 
+import { ViewTransition } from 'react';
+
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import type { Student } from '@/lib/types';
@@ -92,7 +94,9 @@ export default function StudentsBrowser({
           {results.map((s) => (
             <article key={s.id} className="student-card card">
               <div className="student-card__head">
+                <ViewTransition name={`person-${s.id}`} share="campus-morph" default="none">
                 <Avatar studentId={s.id} name={s.name} size="lg" />
+                </ViewTransition>
                 <div style={{ minWidth: 0 }}>
                   <h2 className="student-card__name">{s.name}</h2>
                   <p className="student-card__meta">{s.branch} · {s.year}</p>
@@ -170,7 +174,15 @@ export default function StudentsBrowser({
           ))}
         </div>
       ) : (
-        <p className="empty">No registered students found yet. When students sign in, their public profile will appear here.</p>
+        <div className="empty">
+          <h3>{currentUserId ? 'No matching students' : 'Meet your classmates'}</h3>
+          {currentUserId ? <button type="button" className="btn btn--outline" onClick={() => {
+            setSkill('All');
+            setQuery('');
+            setTeamOnly(false);
+          }}>Clear filters</button> :
+            <Link className="btn btn--primary" style={{marginTop: 12}} href="/auth/sign-in?next=/students">Sign in to view students</Link>}
+        </div>
       )}
 
       {selectedStudent && (

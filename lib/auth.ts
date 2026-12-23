@@ -174,7 +174,7 @@ export async function ensureFirestoreProfile(params: {
   courseYear?: string | null;
   idToken?: string;
 }): Promise<void> {
-  const available = await isFirestoreAvailable(params.idToken);
+  const available = await isFirestoreAvailable();
   if (!available) return;
 
   const existing = await firestoreGetDoc('profiles', params.uid, params.idToken);
@@ -250,7 +250,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     ADMIN_EMAILS.includes(verified.email.toLowerCase());
 
   try {
-    const available = await isFirestoreAvailable(idToken);
+    const available = await isFirestoreAvailable();
     if (available) {
       const profile = await firestoreGetDoc('profiles', verified.uid, idToken);
       if (profile) {
@@ -262,6 +262,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
           id: verified.uid,
           name: rawName,
           email: verified.email,
+          emailVerified: verified.emailVerified,
           role: isUserAdmin || profile.role === 'organizer' ? 'organizer' : 'student',
           githubUsername: typeof profile.github_username === 'string' ? profile.github_username : null,
           skills: Array.isArray(profile.skills) ? (profile.skills as string[]) : [],
@@ -284,6 +285,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     id: verified.uid,
     name: fallbackName,
     email: verified.email,
+    emailVerified: verified.emailVerified,
     role: isUserAdmin ? 'organizer' : 'student',
     githubUsername: null,
     skills: [],

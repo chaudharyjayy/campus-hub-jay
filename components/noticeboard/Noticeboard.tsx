@@ -33,7 +33,7 @@ export default async function Noticeboard() {
       <section className={styles.hero} aria-labelledby="noticeboard-title">
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>CAMPUS SIGNALS / PUBLIC BOARD</p>
-          <h1 id="noticeboard-title">
+          <h1 id="noticeboard-title" className="board-title">
             Notice<span>board</span><sup>01</sup>
           </h1>
           <p className={styles.heroDescription}>
@@ -72,7 +72,7 @@ export default async function Noticeboard() {
             </p>
           ) : events.length ? (
             events.map((event, index) => (
-              <article className={styles.eventCard} data-tone={index % 3} key={event.id}>
+              <article data-campus-reveal="" className={styles.eventCard} data-tone={index % 3} key={event.id}>
                 <div className={styles.cardTopline}>
                   <span className={styles.category}>{event.category}</span>
                   <span className={styles.sampleBadge}>PUBLISHED</span>
@@ -98,7 +98,7 @@ export default async function Noticeboard() {
               </article>
             ))
           ) : (
-            <p className={styles.eventMessage}>No upcoming events have been published yet.</p>
+            <p className={styles.eventMessage}>No upcoming events yet. Check back for workshops and meetups from campus organizers.</p>
           )}
         </div>
 
@@ -121,7 +121,7 @@ export default async function Noticeboard() {
 
         <div className={styles.achievementGrid}>
           {noticeboardAchievementSamples.map((achievement, index) => (
-            <article className={styles.achievementCard} key={achievement.id}>
+            <article data-campus-reveal="" className={styles.achievementCard} key={achievement.id}>
               <div className={styles.achievementMark} aria-hidden="true">
                 {String(index + 1).padStart(2, '0')}
               </div>

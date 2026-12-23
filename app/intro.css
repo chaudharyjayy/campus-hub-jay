@@ -74,21 +74,6 @@ html[data-intro-seen='true'] .intro-screen:not(.intro-screen--forced) {
   align-self: flex-start;
 }
 
-.intro-screen__logo {
-  display: grid;
-  width: min(100%, 320px);
-  aspect-ratio: 1;
-  place-self: center;
-  place-content: center;
-  border: 3px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--highlight);
-  font-family: var(--font-space-grotesk), sans-serif;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.05;
-  text-align: center;
-}
 
 .intro-screen__title {
   display: flex;
@@ -148,9 +133,6 @@ html[data-intro-seen='true'] .intro-screen:not(.intro-screen--forced) {
   animation: intro-rise 300ms ease-out both;
 }
 
-.intro-screen__logo {
-  animation: intro-rise 300ms 80ms ease-out both;
-}
 
 .intro-screen__title {
   animation: intro-rise 360ms 180ms ease-out both;
@@ -192,13 +174,6 @@ html[data-intro-seen='true'] .intro-screen:not(.intro-screen--forced) {
     width: 100%;
   }
 
-  .intro-screen__logo {
-    width: min(100%, 160px);
-    grid-row: 1;
-    place-self: start;
-    border-width: 2px;
-    font-size: 18px;
-  }
 
   .intro-screen__copy {
     grid-row: 2;
@@ -226,7 +201,6 @@ html[data-intro-seen='true'] .intro-screen:not(.intro-screen--forced) {
   .intro-screen,
   .intro-screen--closing,
   .intro-screen__tag,
-  .intro-screen__logo,
   .intro-screen__title,
   .intro-screen__tagline,
   .intro-screen__actions,

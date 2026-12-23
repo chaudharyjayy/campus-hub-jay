@@ -18,7 +18,7 @@ export default async function OpportunitiesPage() {
         highlight="Opportunities"
         sub="Curated tech internships, open-source programs, fellowships, and campus hackathons in one single board."
       />
-      <div style={{ marginTop: 24 }}>
+      <div>
         <OpportunitiesView initialOpportunities={opportunities} currentUser={currentUser} />
       </div>
     </main>

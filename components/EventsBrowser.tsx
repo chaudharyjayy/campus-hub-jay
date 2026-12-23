@@ -1,6 +1,9 @@
 'use client';
 
+import { ViewTransition } from 'react';
+
 import Link from 'next/link';
+import CardGallery from '@/components/CardGallery';
 import { useMemo, useState } from 'react';
 import type { CampusEvent } from '@/lib/types';
 import { typeColors } from '@/lib/colors';
@@ -78,9 +81,10 @@ export default function EventsBrowser({
             <strong>{upcoming.length}</strong> {upcoming.length === 1 ? 'upcoming event' : 'upcoming events'}
           </p>
           {upcoming.length > 0 ? (
-            <div className="event-grid">
+            <CardGallery className="event-grid" label="events">
               {upcoming.map((e) => (
-                <article id={`event-${e.id}`} key={e.id} className="event-card">
+                <ViewTransition key={e.id} name={`event-${e.id}`} share="campus-morph" default="none">
+                <article id={`event-${e.id}`} className="event-card">
                   {e.imageUrl && (
                     <div
                       style={{
@@ -143,15 +147,20 @@ export default function EventsBrowser({
                     </div>
                   </div>
                 </article>
+                </ViewTransition>
               ))}
-            </div>
+            </CardGallery>
           ) : (
             !eventListingsUnavailable && (
-              <p className="empty">
-                {events.length
-                  ? 'No upcoming events match these filters. Try another combo.'
-                  : 'No upcoming events have been published by organizers yet.'}
-              </p>
+              <div className="empty">
+                <h3>{mode !== 'All' || where !== 'All' ? 'No matching events' : 'No upcoming events yet'}</h3>
+                {mode !== 'All' || where !== 'All' ? (
+                  <button type="button" className="btn btn--outline" onClick={() => {
+                    setMode('All');
+                    setWhere('All');
+                  }}>Clear filters</button>
+                ) : <Link href="/noticeboard" className="btn btn--outline">Visit the noticeboard ↗</Link>}
+              </div>
             )
           )}
         </>

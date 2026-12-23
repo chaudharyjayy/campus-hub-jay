@@ -566,3 +566,31 @@
     transform: none;
   }
 }
+
+.heroArtwork, .eventCard, .achievementCard, .sampleNotice, .eventMessage { border-radius: 18px }
+.heroCaption {
+  padding: 7px 11px;
+  border: 1px solid #ffffff87;
+  border-radius: 99px;
+  background: color-mix(in srgb,var(--canvas) 78%, transparent);
+  backdrop-filter: blur(14px);
+  font-size: 12px;
+}
+.eventMessage { background: var(--card); padding: 24px; line-height: 1.5 }
+.eventCard, .achievementCard { box-shadow: var(--glass-edge); overflow-wrap: anywhere }
+@media (prefers-reduced-motion: no-preference) {
+  .heroArtwork { animation: board-open .78s .08s var(--ease-enter) backwards }
+  .heroGlyph { animation: board-letter .74s .19s var(--ease-enter) backwards }
+  .heroDescription, .heroCaption { animation: board-letter .55s .25s var(--ease-enter) backwards }
+  @supports (animation-timeline: view()) {
+    .heroArtwork::before, .heroArtwork::after {
+      animation: board-drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    .heroArtwork::after { animation-direction: reverse }
+  }
+}
+@keyframes board-letter { from { opacity: 0; translate: 0 18px } }
+@keyframes board-open { from { clip-path: circle(0%); scale: .94 } to { clip-path: circle(72%) } }
+@keyframes board-drift { to { translate: 0 -20% } }

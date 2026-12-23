@@ -1,3 +1,4 @@
+import { ViewTransition } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import EventRegistrationControl from '@/components/EventRegistrationControl';
@@ -137,12 +138,14 @@ export default async function EventDetailPage({ params }: Props) {
           />
         </div>
       )}
+      <ViewTransition name={`event-${event.id}`} share="campus-morph" default="none">
       <PageHero
         tag={event.type === 'hackathon' ? 'Hackathon' : event.category}
         before=""
         highlight={event.title}
         sub={`${event.category} · ${event.mode} · ${event.where} · ${event.place}`}
       />
+      </ViewTransition>
       {currentUser?.role === 'organizer' && (
         <section
           className="card"

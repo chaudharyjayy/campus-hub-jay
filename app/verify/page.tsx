@@ -21,11 +21,11 @@ export default async function VerifyPage({ searchParams }: Props) {
     <main className="container page verify-page">
       <PageHero
         tag="Security & Verification"
-        before="Official "
-        highlight="Certificate Verification"
+        before="Verify a "
+        highlight="certificate"
         sub="Verify official attendance certificates issued by CampusHub for UGSOT ADYPU events."
       />
-      <div style={{ marginTop: 24 }}>
+      <div>
         <CertificateVerifier initialId={id || ''} initialResult={initialResult} />
       </div>
     </main>

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser, getSessionIdToken } from '@/lib/auth';
-import { firestoreSetDoc, isFirestoreAvailable } from '@/lib/db/firestore-rest';
+import { firestoreSetDoc } from '@/lib/db/firestore-rest';
 
 export async function POST(request: Request) {
   try {
@@ -29,12 +29,8 @@ export async function POST(request: Request) {
     }
 
     const idToken = await getSessionIdToken();
-    if (await isFirestoreAvailable(idToken)) {
-      const res = await firestoreSetDoc('profiles', currentUser.id, payload, idToken, true);
-      if (!res.ok) {
-        console.warn('Profile update warning in onboarding:', res.error);
-      }
-    }
+    const res = await firestoreSetDoc('profiles', currentUser.id, payload, idToken, true);
+    if (!res.ok) return NextResponse.json({ error: 'Unable to save onboarding.' }, { status: 500 });
 
     return NextResponse.json({ success: true });
   } catch (err: unknown) {

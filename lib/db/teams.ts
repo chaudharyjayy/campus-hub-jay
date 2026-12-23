@@ -265,11 +265,11 @@ export async function getMyTeamInvitations(): Promise<{
       .select('*')
       .eq('receiver_id', currentUser.id)
       .order('created_at', { ascending: false }),
-    db
+    currentUser.emailVerified ? db
       .from('team_invitations')
       .select('*')
-      .eq('receiver_email', currentUser.email.toLowerCase())
-      .order('created_at', { ascending: false }),
+      .eq('receiver_email', currentUser.email)
+      .order('created_at', { ascending: false }) : { data: [] },
     db
       .from('team_invitations')
       .select('*')

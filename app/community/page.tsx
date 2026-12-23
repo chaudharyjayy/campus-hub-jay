@@ -18,7 +18,7 @@ export default async function CommunityPage() {
         highlight="Community"
         sub="Ask questions, discuss architectures, share solutions, and stay updated."
       />
-      <div style={{ marginTop: 24 }}>
+      <div>
         <CommunityView initialPosts={initialPosts} currentUser={currentUser} />
       </div>
     </main>

@@ -51,7 +51,7 @@ export default async function ModerationPage() {
         highlight="Moderation Desk"
         sub="Review community reports, manage content soft-deletions, and audit moderation interventions."
       />
-      <div style={{ marginTop: 24 }}>
+      <div>
         <ModerationView initialReports={initialReports} initialLogs={initialLogs} />
       </div>
     </main>

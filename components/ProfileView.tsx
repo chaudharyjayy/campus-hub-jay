@@ -1,5 +1,7 @@
 'use client';
 
+import { ViewTransition } from 'react';
+
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, type FormEvent } from 'react';
@@ -281,7 +283,9 @@ export default function ProfileView({
         <div className="profile-card__body">
           <div className="profile-card__intro">
             <div style={{ position: 'relative', display: 'inline-block' }}>
+              <ViewTransition name={`person-${profile.id}`} share="campus-morph" default="none">
               <Avatar studentId={profile.id} name={profile.name} size="xl" />
+              </ViewTransition>
             </div>
             <h1 className="profile-card__name">{profile.name}</h1>
             <p className="profile-card__meta">{profile.branch} · {profile.year} · @{profile.handle}</p>
@@ -441,7 +445,7 @@ export default function ProfileView({
                         padding: '8px 12px',
                         borderRadius: 8,
                         fontSize: 12,
-                        background: '#fef3c7',
+                        background: 'var(--tint)',
                         color: '#92400e',
                         border: '1px solid #fde68a',
                         marginBottom: 12,
@@ -475,7 +479,7 @@ export default function ProfileView({
                             width: '100%',
                             padding: '8px 12px',
                             borderRadius: 8,
-                            border: '1px solid var(--border)',
+                            border: 'var(--border)',
                             background: 'var(--canvas)',
                             fontSize: 13,
                           }}
@@ -525,51 +529,12 @@ export default function ProfileView({
 
       <div className="profile-main">
         {isOwn && (
-          <div
-            className="no-print"
-            style={{
-              display: 'inline-flex',
-              padding: 4,
-              borderRadius: 12,
-              background: 'var(--panel)',
-              border: '1px solid var(--border)',
-              gap: 4,
-              marginBottom: 20,
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setActiveTab('overview')}
-              style={{
-                padding: '8px 18px',
-                borderRadius: 8,
-                border: 'none',
-                backgroundColor: activeTab === 'overview' ? 'var(--ink)' : 'transparent',
-                color: activeTab === 'overview' ? 'var(--canvas)' : 'var(--ink)',
-                fontWeight: 600,
-                fontSize: 13,
-                cursor: 'pointer',
-                transition: 'all 120ms ease',
-              }}
-            >
-              Profile Overview
+          <div className="section-switch profile-switch no-print" role="group" aria-label="Profile view">
+            <button type="button" aria-pressed={activeTab === 'overview'} onClick={() => setActiveTab('overview')}>
+              Profile overview
             </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('dashboard')}
-              style={{
-                padding: '8px 18px',
-                borderRadius: 8,
-                border: 'none',
-                backgroundColor: activeTab === 'dashboard' ? 'var(--ink)' : 'transparent',
-                color: activeTab === 'dashboard' ? 'var(--canvas)' : 'var(--ink)',
-                fontWeight: 600,
-                fontSize: 13,
-                cursor: 'pointer',
-                transition: 'all 120ms ease',
-              }}
-            >
-              Developer Dashboard
+            <button type="button" aria-pressed={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')}>
+              Developer dashboard
             </button>
           </div>
         )}
@@ -621,7 +586,7 @@ export default function ProfileView({
                       height: '100%',
                       width: `${completeness}%`,
                       borderRadius: 9999,
-                      background: 'linear-gradient(90deg, var(--electric-blue), #3b82f6)',
+                      background: 'linear-gradient(90deg, var(--electric-blue), var(--electric-blue))',
                       transition: 'width 400ms ease',
                     }}
                   />
@@ -650,7 +615,7 @@ export default function ProfileView({
                         padding: '6px 14px',
                         borderRadius: 8,
                         background: 'var(--panel)',
-                        border: '1px solid var(--border)',
+                        border: 'var(--border)',
                         color: 'var(--ink)',
                       }}
                     >
@@ -722,7 +687,7 @@ export default function ProfileView({
                           justifyContent: 'space-between',
                           alignItems: 'center',
                           background: 'var(--panel)',
-                          border: '1px solid var(--border)',
+                          border: 'var(--border)',
                           borderRadius: 'var(--radius)',
                           padding: '12px 16px',
                         }}
@@ -765,7 +730,7 @@ export default function ProfileView({
                           justifyContent: 'space-between',
                           alignItems: 'center',
                           background: 'var(--panel)',
-                          border: '1px solid var(--border)',
+                          border: 'var(--border)',
                           borderRadius: 'var(--radius)',
                           padding: '12px 16px',
                         }}
@@ -833,7 +798,7 @@ export default function ProfileView({
                           alignItems: 'center',
                           gap: 10,
                           background: 'var(--panel)',
-                          border: '1px solid var(--border)',
+                          border: 'var(--border)',
                           borderRadius: 'var(--radius)',
                           padding: '12px 14px',
                         }}
@@ -900,7 +865,7 @@ export default function ProfileView({
                             gap: 8,
                             padding: '8px 12px',
                             borderRadius: 8,
-                            border: '1px solid var(--border)',
+                            border: 'var(--border)',
                           }}
                         >
                           <div style={{ fontSize: 13 }}>

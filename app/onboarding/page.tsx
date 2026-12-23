@@ -23,7 +23,7 @@ export default async function OnboardingPage() {
         highlight="CampusHub"
         sub="Tell the community what you are learning, building, and looking to collaborate on."
       />
-      <div style={{ marginTop: 24 }}>
+      <div>
         <OnboardingView currentUser={currentUser} />
       </div>
     </main>

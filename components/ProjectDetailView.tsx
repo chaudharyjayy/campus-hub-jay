@@ -1,5 +1,7 @@
 'use client';
 
+import { ViewTransition } from 'react';
+
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -231,7 +233,8 @@ export default function ProjectDetailView({
       </div>
 
       {/* Main Project Hero Card */}
-      <article className="card" style={{ padding: 'clamp(20px, 5vw, 32px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <ViewTransition name={`project-${project.id}`} share="campus-morph" default="none">
+      <article className="card project-summary" style={{ padding: 'clamp(20px, 5vw, 32px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
         {/* Top Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
           <div>
@@ -246,7 +249,7 @@ export default function ProjectDetailView({
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
             <button
               type="button"
               onClick={handleToggleLike}
@@ -278,7 +281,7 @@ export default function ProjectDetailView({
                   type="button"
                   onClick={handleDeleteProject}
                   className="btn btn--ghost"
-                  style={{ color: '#dc2626', fontSize: 13 }}
+                  style={{ color: 'var(--negative)', fontSize: 13 }}
                 >
                   Delete
                 </button>
@@ -289,7 +292,7 @@ export default function ProjectDetailView({
 
         {/* Edit Form */}
         {isEditing && (
-          <form onSubmit={handleSaveEdit} className="card" style={{ padding: 18, background: '#f9fafb', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <form onSubmit={handleSaveEdit} className="card" style={{ padding: 18, background: 'var(--canvas)', display: 'flex', flexDirection: 'column', gap: 12 }}>
             <h3 style={{ margin: 0, fontSize: 16 }}>Edit Project Details</h3>
             <input className="input" placeholder="Title" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} required />
             <input className="input" placeholder="Short description" value={editShortDesc} onChange={(e) => setEditShortDesc(e.target.value)} required />
@@ -325,7 +328,7 @@ export default function ProjectDetailView({
         </div>
 
         {/* External Links Bar */}
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', borderTop: '1px solid #e5e7eb', paddingTop: 14 }}>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', borderTop: '1px solid var(--rule)', paddingTop: 14 }}>
           {project.demoUrl && (
             <a
               href={project.demoUrl}
@@ -357,7 +360,7 @@ export default function ProjectDetailView({
             style={{
               padding: '14px 18px',
               borderRadius: 6,
-              background: '#f8fafc',
+              background: 'var(--canvas)',
               border: '1.5px solid var(--ink)',
               display: 'flex',
               flexWrap: 'wrap',
@@ -380,7 +383,7 @@ export default function ProjectDetailView({
         )}
 
         {/* Full Long Description */}
-        <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: 16 }}>
+        <div style={{ borderTop: '1px solid var(--rule)', paddingTop: 16 }}>
           <h2 style={{ fontSize: 18, margin: '0 0 10px' }}>About this project</h2>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
             {project.description}
@@ -392,8 +395,8 @@ export default function ProjectDetailView({
           <div
             style={{
               padding: 16,
-              background: '#ecfdf5',
-              border: '2px solid #10b981',
+              background: 'var(--success-bg)',
+              border: '2px solid var(--positive)',
               borderRadius: 6,
               display: 'flex',
               justifyContent: 'space-between',
@@ -403,7 +406,7 @@ export default function ProjectDetailView({
             }}
           >
             <div>
-              <div style={{ fontWeight: 800, color: '#065f46', fontSize: 15 }}>
+              <div style={{ fontWeight: 800, color: 'var(--positive)', fontSize: 15 }}>
                 🤝 Open for Collaboration
               </div>
               <div style={{ fontSize: 13, color: '#047857', marginTop: 2 }}>
@@ -416,7 +419,7 @@ export default function ProjectDetailView({
                 type="button"
                 onClick={() => setShowCollabModal(true)}
                 className="btn btn--primary"
-                style={{ background: '#059669', borderColor: 'var(--ink)' }}
+                style={{ background: 'var(--positive)', borderColor: 'var(--ink)' }}
               >
                 Request to Collaborate
               </button>
@@ -424,6 +427,7 @@ export default function ProjectDetailView({
           </div>
         )}
       </article>
+      </ViewTransition>
 
       {/* Collaboration Modal */}
       {showCollabModal && (
@@ -441,12 +445,12 @@ export default function ProjectDetailView({
             padding: 20,
           }}
         >
-          <div className="card" style={{ maxWidth: 480, width: '100%', padding: 24, background: '#ffffff', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="card" style={{ maxWidth: 480, width: '100%', padding: 24, background: 'var(--card)', display: 'flex', flexDirection: 'column', gap: 14 }}>
             <h3 style={{ margin: 0, fontSize: 18 }}>Request to Collaborate on {project.title}</h3>
 
             {collabSent ? (
               <div style={{ textAlign: 'center', padding: '16px 0' }}>
-                <p style={{ fontSize: 16, fontWeight: 700, color: '#16a34a' }}>
+                <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--positive)' }}>
                   ✓ Your request was sent to {project.ownerName}!
                 </p>
                 <button type="button" className="btn btn--primary" onClick={() => { setShowCollabModal(false); setCollabSent(false); }}>
@@ -512,7 +516,7 @@ export default function ProjectDetailView({
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   gap: 12,
-                  background: req.status === 'accepted' ? '#f0fdf4' : req.status === 'declined' ? '#fef2f2' : '#ffffff',
+                  background: req.status === 'accepted' ? 'var(--success-bg)' : req.status === 'declined' ? 'var(--error-bg)' : '#ffffff',
                 }}
               >
                 <div>
@@ -543,7 +547,7 @@ export default function ProjectDetailView({
                         type="button"
                         onClick={() => handleUpdateCollabStatus(req.id, 'declined')}
                         className="btn btn--ghost"
-                        style={{ fontSize: 12, padding: '4px 10px', minHeight: 30, color: '#dc2626' }}
+                        style={{ fontSize: 12, padding: '4px 10px', minHeight: 30, color: 'var(--negative)' }}
                       >
                         Decline
                       </button>
@@ -600,7 +604,7 @@ export default function ProjectDetailView({
                 key={comm.id}
                 style={{
                   padding: 12,
-                  border: '1px solid #e5e7eb',
+                  border: '1px solid var(--rule)',
                   borderRadius: 6,
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -623,7 +627,7 @@ export default function ProjectDetailView({
                     type="button"
                     onClick={() => handleDeleteComment(comm.id)}
                     className="btn btn--ghost"
-                    style={{ fontSize: 11, padding: '2px 6px', color: '#dc2626' }}
+                    style={{ fontSize: 11, padding: '2px 6px', color: 'var(--negative)' }}
                     title="Delete comment"
                   >
                     Delete

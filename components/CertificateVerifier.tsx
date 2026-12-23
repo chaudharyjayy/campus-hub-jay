@@ -47,10 +47,10 @@ export default function CertificateVerifier({ initialId = '', initialResult = nu
       <form onSubmit={handleVerify} className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div>
           <label htmlFor="certificate-id-input" style={{ fontWeight: 700, fontSize: 16, display: 'block' }}>
-            Enter Certificate ID or Certificate Number:
+            Certificate ID or number
           </label>
           <span style={{ fontSize: 12, opacity: 0.75 }}>
-            You can verify by either the Certificate ID (UUID) or the Certificate Number (e.g. CERT-123456).
+            Enter the ID or number printed on your certificate.
           </span>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -58,10 +58,10 @@ export default function CertificateVerifier({ initialId = '', initialResult = nu
             id="certificate-id-input"
             type="text"
             className="input"
-            placeholder="e.g. CERT-849201 or 550e8400-e29b-41d4-a716-446655440000"
+            placeholder="e.g. CERT-849201"
             value={certId}
             onChange={(e) => setCertId(e.target.value)}
-            style={{ flex: '1 1 280px', fontFamily: 'monospace', fontSize: 14 }}
+            style={{ flex: '1 1 220px', minWidth: 0, fontFamily: 'var(--mono)' }}
             required
           />
           <button type="submit" className="btn btn--primary" disabled={loading}>

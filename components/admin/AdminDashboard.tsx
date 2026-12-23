@@ -188,9 +188,9 @@ export default function AdminDashboard({
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24, width: '100%' }}>
       {/* KPI Cards */}
       <section
-        style={{
+        className="metric-grid" style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
           gap: 14,
         }}
       >
@@ -204,7 +204,7 @@ export default function AdminDashboard({
 
         <div className="card" style={{ padding: 20, borderRadius: 14 }}>
           <p className="mono" style={{ fontSize: 12, opacity: 0.7, margin: 0 }}>TEAM MEMBERS</p>
-          <p style={{ fontSize: 32, fontWeight: 800, margin: '6px 0 2px', color: '#10b981' }}>
+          <p style={{ fontSize: 32, fontWeight: 800, margin: '6px 0 2px', color: 'var(--positive)' }}>
             {totalMembersCount}
           </p>
           <span style={{ fontSize: 12, opacity: 0.8 }}>Students in active teams</span>
@@ -263,14 +263,14 @@ export default function AdminDashboard({
               setActiveTab('certificates');
             }
           }}
-          style={{ padding: 20, borderRadius: 14, cursor: 'pointer', border: activeTab === 'certificates' ? '2px solid #059669' : undefined }}
+          style={{ padding: 20, borderRadius: 14, cursor: 'pointer', border: activeTab === 'certificates' ? '2px solid var(--positive)' : undefined }}
           title="Click to view and issue official certificates"
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <p className="mono" style={{ fontSize: 12, opacity: 0.7, margin: 0 }}>OFFICIAL CERTIFICATES</p>
-            <span style={{ fontSize: 11, color: '#059669', fontWeight: 600 }}>Manage ↗</span>
+            <span style={{ fontSize: 11, color: 'var(--positive)', fontWeight: 600 }}>Manage ↗</span>
           </div>
-          <p style={{ fontSize: 32, fontWeight: 800, margin: '6px 0 2px', color: '#059669' }}>
+          <p style={{ fontSize: 32, fontWeight: 800, margin: '6px 0 2px', color: 'var(--positive)' }}>
             {certificates.length}
           </p>
           <span style={{ fontSize: 12, opacity: 0.8 }}>Issued student certificates</span>
@@ -278,7 +278,7 @@ export default function AdminDashboard({
       </section>
 
       {/* Tabs navigation */}
-      <div style={{ display: 'flex', gap: 8, borderBottom: '1px solid var(--border)', paddingBottom: 8, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 8, borderBottom: 'var(--border)', paddingBottom: 8, flexWrap: 'wrap' }}>
         <button
           type="button"
           onClick={() => setActiveTab('teams')}
@@ -326,10 +326,10 @@ export default function AdminDashboard({
                 style={{
                   padding: '8px 12px',
                   borderRadius: 8,
-                  border: '1px solid var(--border)',
+                  border: 'var(--border)',
                   background: 'var(--canvas)',
                   fontSize: 13,
-                  minWidth: 260,
+                  minWidth: 'min(100%, 260px)',
                 }}
               />
               <select
@@ -338,7 +338,7 @@ export default function AdminDashboard({
                 style={{
                   padding: '8px 12px',
                   borderRadius: 8,
-                  border: '1px solid var(--border)',
+                  border: 'var(--border)',
                   background: 'var(--canvas)',
                   fontSize: 13,
                 }}
@@ -364,7 +364,7 @@ export default function AdminDashboard({
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
                 <thead>
-                  <tr style={{ borderBottom: '2px solid var(--border)', opacity: 0.8 }}>
+                  <tr style={{ borderBottom: 'var(--border)', opacity: 0.8 }}>
                     <th style={{ padding: '10px 12px' }}>Team Name</th>
                     <th style={{ padding: '10px 12px' }}>Event</th>
                     <th style={{ padding: '10px 12px' }}>Leader</th>
@@ -374,7 +374,7 @@ export default function AdminDashboard({
                 </thead>
                 <tbody>
                   {filteredTeams.map((team) => (
-                    <tr key={team.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                    <tr key={team.id} style={{ borderBottom: 'var(--border)' }}>
                       <td style={{ padding: '12px 12px', fontWeight: 700 }}>
                         {team.name}
                       </td>
@@ -400,7 +400,7 @@ export default function AdminDashboard({
                                 padding: '2px 6px',
                                 borderRadius: 4,
                                 background: 'var(--panel)',
-                                border: '1px solid var(--border)',
+                                border: 'var(--border)',
                               }}
                             >
                               {email.split('@')[0]}
@@ -440,7 +440,7 @@ export default function AdminDashboard({
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
               <thead>
-                <tr style={{ borderBottom: '2px solid var(--border)', opacity: 0.8 }}>
+                <tr style={{ borderBottom: 'var(--border)', opacity: 0.8 }}>
                   <th style={{ padding: '10px 12px' }}>Team Name</th>
                   <th style={{ padding: '10px 12px' }}>Invited By</th>
                   <th style={{ padding: '10px 12px' }}>Target Student</th>
@@ -452,7 +452,7 @@ export default function AdminDashboard({
               <tbody>
                 {initialInvitations.length > 0 ? (
                   initialInvitations.map((inv) => (
-                    <tr key={inv.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                    <tr key={inv.id} style={{ borderBottom: 'var(--border)' }}>
                       <td style={{ padding: '12px 12px', fontWeight: 700 }}>{inv.team_name}</td>
                       <td style={{ padding: '12px 12px' }}>{inv.sender_name}</td>
                       <td style={{ padding: '12px 12px' }}>
@@ -477,7 +477,7 @@ export default function AdminDashboard({
                                 : 'rgba(245, 158, 11, 0.15)',
                             color:
                               inv.status === 'accepted'
-                                ? '#059669'
+                                ? 'var(--positive)'
                                 : inv.status === 'declined'
                                 ? 'var(--coral)'
                                 : '#d97706',
@@ -518,9 +518,9 @@ export default function AdminDashboard({
                 padding: '12px 16px',
                 borderRadius: 8,
                 marginBottom: 16,
-                background: roleActionMessage.type === 'success' ? '#e6f7ed' : '#fee2e2',
-                color: roleActionMessage.type === 'success' ? '#0e7a41' : '#b91c1c',
-                border: `1px solid ${roleActionMessage.type === 'success' ? '#a3e6be' : '#fca5a5'}`,
+                background: roleActionMessage.type === 'success' ? '#e6f7ed' : 'var(--error-bg)',
+                color: roleActionMessage.type === 'success' ? '#0e7a41' : 'var(--negative)',
+                border: `1px solid ${roleActionMessage.type === 'success' ? '#a3e6be' : 'var(--error-bg)'}`,
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -582,10 +582,10 @@ export default function AdminDashboard({
                 style={{
                   padding: '8px 12px',
                   borderRadius: 8,
-                  border: '1px solid var(--border)',
+                  border: 'var(--border)',
                   background: 'var(--canvas)',
                   fontSize: 13,
-                  minWidth: 240,
+                  minWidth: 'min(100%, 240px)',
                 }}
               />
             </div>
@@ -595,7 +595,7 @@ export default function AdminDashboard({
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
                 <thead>
-                  <tr style={{ borderBottom: '2px solid var(--border)', opacity: 0.8 }}>
+                  <tr style={{ borderBottom: 'var(--border)', opacity: 0.8 }}>
                     <th style={{ padding: '10px 12px' }}>Student</th>
                     <th style={{ padding: '10px 12px' }}>Role</th>
                     <th style={{ padding: '10px 12px' }}>Skills</th>
@@ -611,7 +611,7 @@ export default function AdminDashboard({
                     const isOrganizer = p.role === 'organizer';
 
                     return (
-                      <tr key={p.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                      <tr key={p.id} style={{ borderBottom: 'var(--border)' }}>
                         <td style={{ padding: '12px 12px' }}>
                           <strong>{p.full_name || 'Anonymous'}</strong>
                           <p style={{ margin: 0, fontSize: 11, opacity: 0.7 }}>{p.email}</p>
@@ -646,7 +646,7 @@ export default function AdminDashboard({
                         </td>
                         <td style={{ padding: '12px 12px' }}>
                           {p.looking_for_team ? (
-                            <span style={{ fontSize: 11, color: '#059669', fontWeight: 600 }}>🤝 Looking for team</span>
+                            <span style={{ fontSize: 11, color: 'var(--positive)', fontWeight: 600 }}>🤝 Looking for team</span>
                           ) : (
                             <span style={{ opacity: 0.6, fontSize: 11 }}>Active builder</span>
                           )}
@@ -676,7 +676,7 @@ export default function AdminDashboard({
                                   fontSize: 12,
                                   fontWeight: 700,
                                   color: '#b45309',
-                                  background: '#fef3c7',
+                                  background: 'var(--tint)',
                                   padding: '3px 8px',
                                   borderRadius: 6,
                                 }}
@@ -708,7 +708,7 @@ export default function AdminDashboard({
                                   fontSize: 12,
                                   padding: '4px 10px',
                                   minHeight: 28,
-                                  color: 'var(--coral, #ef4444)',
+                                  color: 'var(--coral, var(--negative))',
                                   borderColor: 'rgba(239, 68, 68, 0.4)',
                                 }}
                               >
@@ -764,10 +764,10 @@ export default function AdminDashboard({
                 style={{
                   padding: '8px 12px',
                   borderRadius: 8,
-                  border: '1px solid var(--border)',
+                  border: 'var(--border)',
                   background: 'var(--canvas)',
                   fontSize: 13,
-                  minWidth: 260,
+                  minWidth: 'min(100%, 260px)',
                 }}
               />
               <button
@@ -798,7 +798,7 @@ export default function AdminDashboard({
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
                 <thead>
-                  <tr style={{ borderBottom: '2px solid var(--border)', opacity: 0.8 }}>
+                  <tr style={{ borderBottom: 'var(--border)', opacity: 0.8 }}>
                     <th style={{ padding: '10px 12px' }}>Certificate No.</th>
                     <th style={{ padding: '10px 12px' }}>Recipient</th>
                     <th style={{ padding: '10px 12px' }}>Event</th>
@@ -820,7 +820,7 @@ export default function AdminDashboard({
                       );
                     })
                     .map((cert) => (
-                      <tr key={cert.id} style={{ borderBottom: '1px solid var(--border)' }}>
+                      <tr key={cert.id} style={{ borderBottom: 'var(--border)' }}>
                         <td style={{ padding: '12px 12px' }}>
                           <span
                             className="mono"
@@ -828,7 +828,7 @@ export default function AdminDashboard({
                               fontSize: 12,
                               fontWeight: 800,
                               background: 'rgba(5, 150, 105, 0.1)',
-                              color: '#059669',
+                              color: 'var(--positive)',
                               padding: '3px 8px',
                               borderRadius: 6,
                             }}
@@ -929,9 +929,9 @@ export default function AdminDashboard({
                   padding: '10px 12px',
                   borderRadius: 8,
                   marginBottom: 14,
-                  background: '#fee2e2',
-                  color: '#b91c1c',
-                  border: '1px solid #fca5a5',
+                  background: 'var(--error-bg)',
+                  color: 'var(--negative)',
+                  border: '1px solid var(--error-bg)',
                   fontSize: 13,
                 }}
               >
@@ -993,7 +993,7 @@ export default function AdminDashboard({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 8,
-                    border: '1px solid var(--border)',
+                    border: 'var(--border)',
                     background: 'var(--canvas)',
                     fontSize: 13,
                   }}
@@ -1025,7 +1025,7 @@ export default function AdminDashboard({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 8,
-                    border: '1px solid var(--border)',
+                    border: 'var(--border)',
                     background: 'var(--canvas)',
                     fontSize: 13,
                   }}
@@ -1052,7 +1052,7 @@ export default function AdminDashboard({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 8,
-                    border: '1px solid var(--border)',
+                    border: 'var(--border)',
                     background: 'var(--canvas)',
                     fontSize: 13,
                     fontFamily: 'monospace',
@@ -1157,7 +1157,7 @@ export default function AdminDashboard({
                 style={{
                   fontSize: 13,
                   minHeight: 36,
-                  color: confirmDialog.targetRole === 'student' ? 'var(--coral, #ef4444)' : undefined,
+                  color: confirmDialog.targetRole === 'student' ? 'var(--coral, var(--negative))' : undefined,
                   borderColor: confirmDialog.targetRole === 'student' ? 'rgba(239, 68, 68, 0.4)' : undefined,
                 }}
                 onClick={() => handleRoleChange(confirmDialog.profile, confirmDialog.targetRole)}
@@ -1238,9 +1238,9 @@ export default function AdminDashboard({
                   padding: '10px 12px',
                   borderRadius: 8,
                   marginBottom: 14,
-                  background: '#fee2e2',
-                  color: '#b91c1c',
-                  border: '1px solid #fca5a5',
+                  background: 'var(--error-bg)',
+                  color: 'var(--negative)',
+                  border: '1px solid var(--error-bg)',
                   fontSize: 13,
                 }}
               >
@@ -1328,7 +1328,7 @@ export default function AdminDashboard({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 8,
-                    border: '1px solid var(--border)',
+                    border: 'var(--border)',
                     background: 'var(--canvas)',
                     fontSize: 13,
                   }}
@@ -1347,7 +1347,7 @@ export default function AdminDashboard({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 8,
-                    border: '1px solid var(--border)',
+                    border: 'var(--border)',
                     background: 'var(--canvas)',
                     fontSize: 13,
                   }}
@@ -1381,7 +1381,7 @@ export default function AdminDashboard({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 8,
-                    border: '1px solid var(--border)',
+                    border: 'var(--border)',
                     background: 'var(--canvas)',
                     fontSize: 13,
                   }}
@@ -1402,7 +1402,7 @@ export default function AdminDashboard({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 8,
-                    border: '1px solid var(--border)',
+                    border: 'var(--border)',
                     background: 'var(--canvas)',
                     fontSize: 13,
                   }}
@@ -1423,7 +1423,7 @@ export default function AdminDashboard({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 8,
-                    border: '1px solid var(--border)',
+                    border: 'var(--border)',
                     background: 'var(--canvas)',
                     fontSize: 13,
                     resize: 'vertical',
@@ -1445,7 +1445,7 @@ export default function AdminDashboard({
                     width: '100%',
                     padding: '8px 12px',
                     borderRadius: 8,
-                    border: '1px solid var(--border)',
+                    border: 'var(--border)',
                     background: 'var(--canvas)',
                     fontSize: 13,
                   }}

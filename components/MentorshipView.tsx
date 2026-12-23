@@ -308,74 +308,17 @@ export default function MentorshipView({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       {/* Mentorship Navigation Tabs */}
-      <div
-        className="segmented"
-        role="tablist"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, 1fr)',
-          border: '2px solid var(--ink)',
-          borderRadius: 'var(--radius)',
-          overflow: 'hidden',
-          background: 'var(--bg)',
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => setActiveTab('mentors')}
-          style={{
-            padding: '12px 14px',
-            fontWeight: 800,
-            fontSize: 14,
-            border: 'none',
-            background: activeTab === 'mentors' ? 'var(--highlight, #ffd166)' : 'transparent',
-            cursor: 'pointer',
-          }}
-        >
-          🎓 Find Mentors ({filteredMentors.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('sessions')}
-          style={{
-            padding: '12px 14px',
-            fontWeight: 800,
-            fontSize: 14,
-            border: 'none',
-            background: activeTab === 'sessions' ? 'var(--highlight, #ffd166)' : 'transparent',
-            cursor: 'pointer',
-          }}
-        >
-          📅 My Sessions ({sessions.asMentee.length + sessions.asMentor.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('reviews')}
-          style={{
-            padding: '12px 14px',
-            fontWeight: 800,
-            fontSize: 14,
-            border: 'none',
-            background: activeTab === 'reviews' ? 'var(--highlight, #ffd166)' : 'transparent',
-            cursor: 'pointer',
-          }}
-        >
-          🔍 Code Reviews ({reviews.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('career')}
-          style={{
-            padding: '12px 14px',
-            fontWeight: 800,
-            fontSize: 14,
-            border: 'none',
-            background: activeTab === 'career' ? 'var(--highlight, #ffd166)' : 'transparent',
-            cursor: 'pointer',
-          }}
-        >
-          🚀 Career Guidance
-        </button>
+      <div className="section-switch mentor-switch" role="group" aria-label="Mentorship sections">
+        {([
+          ['mentors', `Mentors (${filteredMentors.length})`],
+          ['sessions', `My sessions (${sessions.asMentee.length + sessions.asMentor.length})`],
+          ['reviews', `Code reviews (${reviews.length})`],
+          ['career', 'Career guidance'],
+        ] as const).map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={activeTab === id} onClick={() => setActiveTab(id)}>
+            {label}
+          </button>
+        ))}
       </div>
 
       {/* TAB 1: BROWSE MENTORS */}
@@ -421,15 +364,23 @@ export default function MentorshipView({
 
           {/* Mentors Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: 18 }}>
+            {!filteredMentors.length && (
+              <div className="empty">
+                <h3>{mentors.length ? 'No matching mentors' : 'No mentors available yet'}</h3>
+                {mentors.length ? (
+                  <button type="button" className="btn btn--outline" onClick={() => setSelectedSkill('All')}>Show all mentors</button>
+                ) : <p>Check back for new mentors or ask a question in <Link href="/community">Community</Link>.</p>}
+              </div>
+            )}
             {filteredMentors.map((mentor) => (
-              <article key={mentor.id} className="card" style={{ padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
+              <article key={mentor.id} className="card mentor-card" style={{ padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
                       <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800 }}>{mentor.name}</h3>
                       <span style={{ fontSize: 12, opacity: 0.75 }}>{mentor.email}</span>
                     </div>
-                    <span style={{ background: '#dcfce7', color: '#15803d', fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 999, border: '1px solid #86efac' }}>
+                    <span style={{ background: 'var(--success-bg)', color: 'var(--positive)', fontSize: 11, fontWeight: 800, padding: '2px 8px', borderRadius: 999, border: '1px solid var(--success-bg)' }}>
                       ✓ Approved Mentor
                     </span>
                   </div>
@@ -451,14 +402,14 @@ export default function MentorshipView({
                     <span style={{ fontSize: 12, fontWeight: 700, opacity: 0.75 }}>Skills:</span>
                     <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 4 }}>
                       {mentor.skills.map((s) => (
-                        <span key={s} className="chip" style={{ fontSize: 11, padding: '2px 8px', background: '#e0f2fe', color: '#0369a1' }}>
+                        <span key={s} className="chip" style={{ fontSize: 11, padding: '2px 8px', background: 'var(--tint)', color: '#0369a1' }}>
                           {s}
                         </span>
                       ))}
                     </div>
                   </div>
 
-                  <div style={{ background: '#f8fafc', padding: 10, borderRadius: 6, fontSize: 12 }}>
+                  <div style={{ background: 'var(--canvas)', padding: 10, borderRadius: 6, fontSize: 12 }}>
                     <strong>Weekly Availability:</strong>
                     <ul style={{ margin: '4px 0 0', paddingLeft: 16 }}>
                       {mentor.availabilitySlots.map((slot) => (
@@ -468,7 +419,7 @@ export default function MentorshipView({
                   </div>
                 </div>
 
-                <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: 12 }}>
+                <div style={{ borderTop: '1px solid var(--rule)', paddingTop: 12 }}>
                   <button
                     type="button"
                     onClick={() => {
@@ -496,7 +447,7 @@ export default function MentorshipView({
           <div className="card" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <h2 style={{ margin: 0, fontSize: 18 }}>Sessions You Booked ({sessions.asMentee.length})</h2>
             {sessions.asMentee.length === 0 ? (
-              <p className="empty-note">You have no booked sessions yet. Pick a mentor above to schedule one!</p>
+              <p className="empty-note">Choose a mentor in the Mentors tab to schedule your first session.</p>
             ) : (
               sessions.asMentee.map((sess) => (
                 <div key={sess.id} style={{ padding: 14, border: '1.5px solid var(--ink)', borderRadius: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
@@ -509,7 +460,7 @@ export default function MentorshipView({
                     <p style={{ margin: '4px 0 0', fontSize: 14 }}>Topic: <strong>{sess.topic}</strong> {sess.notes && `· Note: ${sess.notes}`}</p>
                   </div>
                   {sess.status === 'pending' && (
-                    <button type="button" onClick={() => handleUpdateSession(sess.id, 'cancelled')} className="btn btn--ghost" style={{ color: '#dc2626', fontSize: 12 }}>
+                    <button type="button" onClick={() => handleUpdateSession(sess.id, 'cancelled')} className="btn btn--ghost" style={{ color: 'var(--negative)', fontSize: 12 }}>
                       Cancel
                     </button>
                   )}
@@ -538,13 +489,13 @@ export default function MentorshipView({
                         <button type="button" onClick={() => handleUpdateSession(sess.id, 'accepted')} className="btn btn--primary" style={{ fontSize: 12 }}>
                           Accept
                         </button>
-                        <button type="button" onClick={() => handleUpdateSession(sess.id, 'declined')} className="btn btn--ghost" style={{ fontSize: 12, color: '#dc2626' }}>
+                        <button type="button" onClick={() => handleUpdateSession(sess.id, 'declined')} className="btn btn--ghost" style={{ fontSize: 12, color: 'var(--negative)' }}>
                           Decline
                         </button>
                       </>
                     )}
                     {sess.status === 'accepted' && (
-                      <button type="button" onClick={() => handleUpdateSession(sess.id, 'completed')} className="btn btn--outline" style={{ fontSize: 12, color: '#16a34a' }}>
+                      <button type="button" onClick={() => handleUpdateSession(sess.id, 'completed')} className="btn btn--outline" style={{ fontSize: 12, color: 'var(--positive)' }}>
                         ✓ Mark Completed
                       </button>
                     )}
@@ -577,7 +528,7 @@ export default function MentorshipView({
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
                   <div>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <span className="chip" style={{ background: '#fef08a', color: '#854d0e', fontSize: 11 }}>{rev.language}</span>
+                      <span className="chip" style={{ background: 'var(--tint)', color: '#854d0e', fontSize: 11 }}>{rev.language}</span>
                       <span style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase' }}>[{rev.status}]</span>
                       <span style={{ fontSize: 13, opacity: 0.8 }}>Requested by <strong>{rev.requesterName}</strong></span>
                     </div>
@@ -591,7 +542,7 @@ export default function MentorshipView({
                       </button>
                     )}
                     {rev.status === 'reviewed' && rev.requesterId === currentUser?.id && (
-                      <button type="button" onClick={() => handleResolveReview(rev.id)} className="btn btn--outline" style={{ fontSize: 12, color: '#16a34a' }}>
+                      <button type="button" onClick={() => handleResolveReview(rev.id)} className="btn btn--outline" style={{ fontSize: 12, color: 'var(--positive)' }}>
                         ✓ Mark Resolved
                       </button>
                     )}
@@ -609,21 +560,21 @@ export default function MentorshipView({
                 )}
 
                 {rev.codeSnippet && (
-                  <pre style={{ background: '#1e293b', color: '#f8fafc', padding: 12, borderRadius: 6, fontSize: 12, overflowX: 'auto' }}>
+                  <pre style={{ background: '#1e293b', color: 'var(--canvas)', padding: 12, borderRadius: 6, fontSize: 12, overflowX: 'auto' }}>
                     <code>{rev.codeSnippet}</code>
                   </pre>
                 )}
 
                 {/* Feedback */}
                 {rev.feedback ? (
-                  <div style={{ background: '#f0fdf4', border: '1.5px solid #86efac', padding: 14, borderRadius: 6 }}>
-                    <div style={{ fontSize: 12, fontWeight: 800, color: '#15803d' }}>
+                  <div style={{ background: 'var(--success-bg)', border: '1.5px solid var(--success-bg)', padding: 14, borderRadius: 6 }}>
+                    <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--positive)' }}>
                       Mentor Feedback ({rev.mentorName || 'Mentor'}):
                     </div>
-                    <p style={{ margin: '4px 0 0', fontSize: 14, color: '#166534' }}>{rev.feedback}</p>
+                    <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--positive)' }}>{rev.feedback}</p>
                   </div>
                 ) : rev.status === 'claimed' ? (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: '#f8fafc', padding: 12, borderRadius: 6 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, background: 'var(--canvas)', padding: 12, borderRadius: 6 }}>
                     <label style={{ fontSize: 13, fontWeight: 700 }}>Submit Mentor Feedback:</label>
                     <textarea
                       rows={3}
@@ -655,7 +606,7 @@ export default function MentorshipView({
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 18 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 18 }}>
             {CAREER_TOPICS.map((topic) => (
               <div key={topic.id} className="card" style={{ padding: 22, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
                 <div>
@@ -679,12 +630,12 @@ export default function MentorshipView({
       {/* BOOKING MODAL */}
       {bookingMentor && (
         <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999, padding: 20 }}>
-          <div className="card" style={{ maxWidth: 480, width: '100%', padding: 24, background: '#ffffff', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="card" style={{ maxWidth: 480, width: '100%', padding: 24, background: 'var(--card)', display: 'flex', flexDirection: 'column', gap: 14 }}>
             <h3 style={{ margin: 0, fontSize: 18 }}>Book Mentorship with {bookingMentor.name}</h3>
 
             {bookingSuccess ? (
               <div style={{ textAlign: 'center', padding: '16px 0' }}>
-                <p style={{ fontSize: 16, fontWeight: 700, color: '#16a34a' }}>
+                <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--positive)' }}>
                   ✓ Session booked successfully! View status under &quot;My Sessions&quot;.
                 </p>
                 <button type="button" className="btn btn--primary" onClick={() => { setBookingMentor(null); setBookingSuccess(false); setActiveTab('sessions'); }}>
@@ -764,12 +715,12 @@ export default function MentorshipView({
       {/* APPLY MENTOR MODAL */}
       {showApplyModal && (
         <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999, padding: 20 }}>
-          <div className="card" style={{ maxWidth: 500, width: '100%', padding: 24, background: '#ffffff', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="card" style={{ maxWidth: 500, width: '100%', padding: 24, background: 'var(--card)', display: 'flex', flexDirection: 'column', gap: 14 }}>
             <h3 style={{ margin: 0, fontSize: 18 }}>Apply to be a Student Mentor</h3>
 
             {applySuccess ? (
               <div style={{ textAlign: 'center', padding: '16px 0' }}>
-                <p style={{ fontSize: 16, fontWeight: 700, color: '#16a34a' }}>
+                <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--positive)' }}>
                   ✓ Application submitted! An organizer will review and approve your mentor profile.
                 </p>
                 <button type="button" className="btn btn--primary" onClick={() => setShowApplyModal(false)}>
@@ -846,7 +797,7 @@ export default function MentorshipView({
       {/* REQUEST CODE REVIEW MODAL */}
       {showReviewModal && (
         <div role="dialog" aria-modal="true" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999, padding: 20 }}>
-          <div className="card" style={{ maxWidth: 500, width: '100%', padding: 24, background: '#ffffff', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="card" style={{ maxWidth: 500, width: '100%', padding: 24, background: 'var(--card)', display: 'flex', flexDirection: 'column', gap: 14 }}>
             <h3 style={{ margin: 0, fontSize: 18 }}>Request a Code Review</h3>
 
             <form onSubmit={handleRequestReview} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

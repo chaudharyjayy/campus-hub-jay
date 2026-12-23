@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import ProfileView from '@/components/ProfileView';
 import SignOutButton from '@/components/auth/SignOutButton';
-import Card from '@/components/ui/Card';
+import PageHero from '@/components/PageHero';
 import { getCurrentUser } from '@/lib/auth';
 import type { Student } from '@/lib/types';
 import { getMyEventRegistrations, getMyCertificates, type MyEventRegistration, type UserCertificate } from '@/lib/db/events';
@@ -19,22 +19,19 @@ export default async function MyProfilePage() {
   if (!currentUser) {
     return (
       <main className="container page profile-page">
-        <div className="profile-page__heading">
-          <Link href="/students" className="back-link">← All students</Link>
-          <p className="eyebrow">Your CampusHub profile</p>
-          <h1 className="hero__title">Profile access</h1>
-          <p className="profile-page__note">Sign in or create an account to view and customize your student profile.</p>
-        </div>
-        <Card className="card" style={{ maxWidth: 540, padding: '28px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <h2 className="card__title">Sign in or create an account</h2>
-          <p style={{ fontSize: 15, lineHeight: 1.5 }}>
-            You are browsing CampusHub as a guest. To build your profile, showcase skills, find teammates, and post in the community, sign in with your email address.
-          </p>
-          <div className="btn-row" style={{ marginTop: 8 }}>
-            <Link href="/auth/sign-in" className="btn btn--primary">Sign in</Link>
-            <Link href="/auth/register" className="btn btn--outline">Create an account</Link>
-          </div>
-        </Card>
+        <PageHero
+          tag="Your CampusHub profile"
+          before="Your student "
+          highlight="profile"
+          sub="Show your skills, find teammates and share your work with the campus community."
+          action={
+            <div className="btn-row">
+              <Link href="/auth/sign-in?next=/profile" className="btn btn--primary">Sign in</Link>
+              <Link href="/auth/register?next=/profile" className="btn btn--outline">Create account</Link>
+            </div>
+          }
+        />
+        <Link href="/students" className="back-link">← All students</Link>
       </main>
     );
   }
@@ -103,7 +100,7 @@ export default async function MyProfilePage() {
         <div>
           <Link href="/students" className="back-link">← All students</Link>
           <p className="eyebrow" style={{ marginTop: 8 }}>Your CampusHub profile</p>
-          <h1 className="hero__title" style={{ fontSize: 32, margin: '4px 0 6px', fontWeight: 800 }}>Student Profile</h1>
+          <p className="section-title">Student profile</p>
           <p className="profile-page__note">Showcase what you’re building, manage your squad invites, and connect with peers.</p>
         </div>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 8 }}>

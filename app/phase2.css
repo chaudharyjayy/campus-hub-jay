@@ -203,7 +203,7 @@
 .event-card:hover,
 .student-card:hover,
 .post-card:hover {
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 0 10px 30px #191b2210;
   transform: translate(-2px, -2px);
 }
 
@@ -274,7 +274,7 @@
   border: var(--border);
   border-radius: var(--radius);
   background: var(--card);
-  box-shadow: 6px 6px 0 var(--ink);
+  box-shadow: 0 24px 80px #191b2233;
 }
 
 .registration-dialog::backdrop {
@@ -864,7 +864,7 @@
 }
 
 .suggestion-card:hover {
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 0 10px 30px #191b2210;
   transform: translate(-2px, -2px);
 }
 

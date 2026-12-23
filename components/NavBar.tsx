@@ -7,7 +7,7 @@ import GlobalSearchModal from './GlobalSearchModal';
 import IndexMenu from './IndexMenu';
 import ThemeToggle from './ThemeToggle';
 import GlassPanel from './effects/GlassPanel';
-import LiquidLogo from './effects/LiquidLogo';
+import LogoMark from './landing/LogoMark';
 import type { CurrentUser } from '@/lib/auth';
 
 type Props = {
@@ -21,18 +21,6 @@ export default function NavBar({ currentUser }: Props) {
   const [unreadCount, setUnreadCount] = useState(0);
   const indexOpen = openIndexPath === pathname;
   const visibleUnreadCount = currentUser ? unreadCount : 0;
-  const isOrganizer =
-    currentUser?.role === 'organizer' ||
-    currentUser?.email?.toLowerCase() === 'sahildehadray157@gmail.com';
-
-  const headerLinks = [
-    { href: '/projects', label: 'Projects' },
-    { href: '/events', label: 'Events' },
-    { href: '/students', label: 'Students' },
-    { href: '/community', label: 'Community' },
-    ...(isOrganizer ? [{ href: '/admin', label: 'Admin Panel' }] : []),
-  ];
-
   useEffect(() => {
     const handleGlobalKey = (event: KeyboardEvent) => {
       if ((event.key === 'k' && (event.metaKey || event.ctrlKey)) || (
@@ -85,22 +73,12 @@ export default function NavBar({ currentUser }: Props) {
               }
             }}
           >
-            <LiquidLogo size={32} allowShader={pathname !== '/profile' && pathname !== '/dev/effects'} />
-            <span>UGSOT Campus Hub</span>
+            <LogoMark />
+            <span>CampusHub<span className="brand-dot">.</span></span>
           </Link>
-          <nav className="topbar-links" aria-label="Featured sections">
-            {headerLinks.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={pathname === item.href ? 'page' : undefined}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
           <nav className="topbar__actions" aria-label="Main navigation">
             <button type="button" className="topbar-search" onClick={() => setSearchOpen(true)}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
               Search <kbd>⌘K</kbd>
             </button>
             {currentUser && (
