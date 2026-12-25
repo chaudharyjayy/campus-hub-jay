@@ -213,6 +213,9 @@ function hackathonDeadlines(): Promise<Provider> {
   if (brabbleCache && Date.now() < brabbleCache.expires) return brabbleCache.data;
   const data = fetchHackathonDeadlines();
   brabbleCache = { expires: Date.now() + 60 * 60_000, data };
+  void data.catch(() => {
+    if (brabbleCache?.data === data) brabbleCache = undefined;
+  });
   return data;
 }
 
