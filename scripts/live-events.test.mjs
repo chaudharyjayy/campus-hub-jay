@@ -181,10 +181,14 @@ test('Brabble adds online and Pune hackathon deadlines, not expired or unverifie
   const past = new Date(Date.now() - 1_000).toUTCString();
   const calls = providers(t, { [brabble]: rss(
     hackathon({ deadline }),
+    hackathon({ title: 'Duplicate listing', link: 'https://brabble.ai/s/internshala-build-and-ship', deadline }),
     hackathon({ title: '<![CDATA[Pune Hack Day]]>', slug: 'devpost-pune-hack-day', deadline, mode: 'In person: Pune' }),
     hackathon({ title: 'Past deadline', slug: 'internshala-expired', deadline: past }),
     hackathon({ title: 'Out of area', slug: 'devpost-delhi', deadline, mode: 'In person: Delhi' }),
     hackathon({ title: 'Unsafe link', link: 'https://brabble.ai.evil.test/s/devpost-fake', deadline }),
+    hackathon({ title: 'Script link', link: 'javascript:alert(1)', deadline }),
+    hackathon({ title: 'Credential link', link: 'https://brabble.ai@evil.test/s/devpost-fake', deadline }),
+    hackathon({ title: 'Query link', link: 'https://brabble.ai/s/devpost-fake?redirect=https://evil.test', deadline }),
   ) });
   const response = await GET();
   const body = await response.json();
@@ -210,4 +214,22 @@ test('Brabble is rate limited independently if the combined feed reports a parti
   t.mock.timers.tick(60 * 60_000);
   await GET();
   assert.equal(calls.filter(c => c.request.url === brabble).length, 2);
+});
+
+test('Brabble application deadline expires exactly at Pune midnight', async t => {
+  const deadlineInstant = Date.parse('2026-12-29T18:30:00.000Z');
+  t.mock.timers.setTime(deadlineInstant - 1_000);
+  const calls = providers(t, {
+    [brabble]: rss(hackathon({ deadline: new Date(deadlineInstant).toUTCString() })),
+  });
+
+  const beforeDeadline = await (await GET()).json();
+  assert.equal(beforeDeadline.events.length, 1);
+  assert.equal(beforeDeadline.events[0].start, '2026-12-30');
+  assert.equal(beforeDeadline.events[0].deadlineAt, new Date(deadlineInstant).toISOString());
+
+  t.mock.timers.setTime(deadlineInstant);
+  const atDeadline = await (await GET()).json();
+  assert.deepEqual(atDeadline.events, []);
+  assert.equal(calls.filter(call => call.request.url === brabble).length, 1);
 });
