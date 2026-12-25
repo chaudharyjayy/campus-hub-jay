@@ -1,23 +1,60 @@
 'use client';
 
-import { ViewTransition } from 'react';
-
+import { useEffect, useMemo, useState, ViewTransition } from 'react';
 import Link from 'next/link';
 import CardGallery from '@/components/CardGallery';
-import { useMemo, useState } from 'react';
-import type { CampusEvent } from '@/lib/types';
+import type { CampusEvent, LiveEventFeed } from '@/lib/types';
 import { typeColors } from '@/lib/colors';
-import { formatShort } from '@/lib/dates';
+import { CAMPUS_TZ, formatShort } from '@/lib/dates';
 import Calendar from './Calendar';
 import FilterPills from './FilterPills';
 import EventDateBlock from './EventDateBlock';
 import Tag from './ui/Tag';
 import EventRegistrationControl from './EventRegistrationControl';
 import type { EventRegistrationStatus } from '@/lib/db/events';
+import styles from './EventsBrowser.module.css';
 
 const MODES = ['All', 'Online', 'Offline'] as const;
 const WHERE = ['All', 'In campus', 'Out of campus'] as const;
 const VIEWS = ['List', 'Calendar'] as const;
+const checkedAt = new Intl.DateTimeFormat('en-IN', {
+  timeZone: CAMPUS_TZ, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit',
+});
+
+function listingKey(event: Pick<CampusEvent, 'start' | 'title'>) {
+  return `${event.start}:${event.title.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ')}`;
+}
+
+function useLiveEvents() {
+  const [feed, setFeed] = useState<LiveEventFeed | null>(null);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+
+  useEffect(() => {
+    if (state !== 'loading') return;
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch('/api/events/live', {
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30_000)]),
+        });
+        if (!response.ok) throw new Error('External events unavailable');
+        const result: LiveEventFeed = await response.json();
+        if (!Array.isArray(result.events) || !Number.isFinite(Date.parse(result.updatedAt))) {
+          throw new Error('Invalid event feed');
+        }
+        if (controller.signal.aborted) return;
+        setFeed(result);
+        setState('ready');
+      } catch {
+        if (!controller.signal.aborted) setState('error');
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [state]);
+
+  return { feed, state, retry: () => setState('loading') };
+}
 
 type Props = {
   events: CampusEvent[];
@@ -43,14 +80,23 @@ export default function EventsBrowser({
   const [view, setView] = useState<(typeof VIEWS)[number]>('List');
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
 
-  const filtered = useMemo(
-    () =>
-      events
-        .filter((e) => (mode === 'All' || e.mode === mode) && (where === 'All' || e.where === where))
-        .sort((a, b) => a.start.localeCompare(b.start)),
-    [events, mode, where],
-  );
-  const upcoming = filtered.filter((e) => (e.end ?? e.start) >= today);
+  const { feed, state, retry } = useLiveEvents();
+  const upcoming = useMemo(() => {
+    // Keep the campus record and its registration controls when a source lists it too.
+    const seen = new Set(events.map(listingKey));
+    const external = (feed?.events ?? []).filter((event) => {
+      const key = listingKey(event);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return [...events, ...external]
+      .filter((e) => (e.end ?? e.start) >= today
+        && (mode === 'All' || e.mode === mode)
+        && (where === 'All' || e.where === where))
+      .sort((a, b) => a.start.localeCompare(b.start));
+  }, [events, feed, mode, where, today]);
+  const filtering = mode !== 'All' || where !== 'All';
   const statusesByEvent = new Map(statuses.map((status) => [status.eventId, status]));
 
   return (
@@ -75,17 +121,38 @@ export default function EventsBrowser({
         </div>
       </section>
 
-      {view === 'List' ? (
-        <>
+      <div className={styles.summary}>
+        {(upcoming.length > 0 || state === 'ready') && (
           <p className="count" aria-live="polite">
             <strong>{upcoming.length}</strong> {upcoming.length === 1 ? 'upcoming event' : 'upcoming events'}
           </p>
+        )}
+        <div className={styles.status}>
+          <p role="status">
+            {state === 'loading' && 'Checking external events…'}
+            {state === 'error' && 'Couldn’t refresh external events.'}
+            {state === 'ready' && feed?.partial && 'Some event sources are unavailable.'}
+            {feed && (
+              <>
+                {state === 'ready' && !feed.partial ? 'External events checked ' : ' Last checked '}
+                <time dateTime={feed.updatedAt}>{checkedAt.format(new Date(feed.updatedAt))} IST</time>
+              </>
+            )}
+          </p>
+          {state !== 'loading' && (state === 'error' || feed?.partial) && (
+            <button type="button" className={styles.action} onClick={retry}>Retry</button>
+          )}
+        </div>
+      </div>
+
+      {view === 'List' ? (
+        <>
           {upcoming.length > 0 ? (
             <CardGallery className="event-grid" label="events">
               {upcoming.map((e) => (
                 <ViewTransition key={e.id} name={`event-${e.id}`} share="campus-morph" default="none">
                 <article id={`event-${e.id}`} className="event-card">
-                  {e.imageUrl && (
+                  {e.type !== 'external' && e.imageUrl && (
                     <div
                       style={{
                         width: 'calc(100% + 40px)',
@@ -109,7 +176,9 @@ export default function EventsBrowser({
                     <EventDateBlock event={e} variant="card" />
                     <div style={{ minWidth: 0 }}>
                       <h2 className="event-card__title">
-                        <Link href={`/events/${e.id}`} className="event-card__title-link">{e.title}</Link>
+                        {e.type === 'external' ? e.title : (
+                          <Link href={`/events/${e.id}`} className="event-card__title-link">{e.title}</Link>
+                        )}
                       </h2>
                       <p className="event-card__place">{e.place}</p>
                     </div>
@@ -119,42 +188,52 @@ export default function EventsBrowser({
                     <span className="chip chip--neutral">{e.mode}</span>
                     <span className="chip chip--neutral">{e.where}</span>
                   </div>
-                  <div className="event-card__foot">
-                    <span className="chip chip--deadline">
-                      Closes {formatShort(statusesByEvent.get(e.id)?.registrationDeadline ?? e.registrationDeadline)}
-                    </span>
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                      {isOrganizer && (
-                        <Link
-                          href={`/events/${e.id}/attendance`}
-                          className="btn btn--ghost"
-                          style={{ fontSize: 13, padding: '6px 12px', minHeight: 36 }}
-                        >
-                          📋 Attendance
-                        </Link>
-                      )}
-                      {statusesByEvent.get(e.id)?.isRegistered && (
-                        <Link
-                          href={`/events/${e.id}#team-registration-title`}
-                          className="btn btn--outline"
-                          style={{ fontSize: 13, padding: '6px 12px', minHeight: 36 }}
-                        >
-                          🤝 Team & Invites
-                        </Link>
-                      )}
-                      <EventRegistrationControl event={e} status={statusesByEvent.get(e.id)}
-                        signedIn={signedIn} unavailable={registrationUnavailable} />
+                  {e.type === 'external' ? (
+                    <div className="event-card__foot">
+                      <span className={styles.source}>External listing</span>
+                      <a className={styles.action} href={e.sourceUrl} target="_blank" rel="noopener noreferrer">
+                        View on {e.source} <span aria-hidden="true">↗</span>
+                        <span className="sr-only"> for {e.title} (opens in a new tab)</span>
+                      </a>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="event-card__foot">
+                      <span className="chip chip--deadline">
+                        Closes {formatShort(statusesByEvent.get(e.id)?.registrationDeadline ?? e.registrationDeadline)}
+                      </span>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                        {isOrganizer && (
+                          <Link
+                            href={`/events/${e.id}/attendance`}
+                            className="btn btn--ghost"
+                            style={{ fontSize: 13, padding: '6px 12px', minHeight: 36 }}
+                          >
+                            📋 Attendance
+                          </Link>
+                        )}
+                        {statusesByEvent.get(e.id)?.isRegistered && (
+                          <Link
+                            href={`/events/${e.id}#team-registration-title`}
+                            className="btn btn--outline"
+                            style={{ fontSize: 13, padding: '6px 12px', minHeight: 36 }}
+                          >
+                            🤝 Team & Invites
+                          </Link>
+                        )}
+                        <EventRegistrationControl event={e} status={statusesByEvent.get(e.id)}
+                          signedIn={signedIn} unavailable={registrationUnavailable} />
+                      </div>
+                    </div>
+                  )}
                 </article>
                 </ViewTransition>
               ))}
             </CardGallery>
           ) : (
-            !eventListingsUnavailable && (
+            state !== 'loading' && (filtering || !eventListingsUnavailable) && (
               <div className="empty">
-                <h3>{mode !== 'All' || where !== 'All' ? 'No matching events' : 'No upcoming events yet'}</h3>
-                {mode !== 'All' || where !== 'All' ? (
+                <h3>{filtering ? 'No matching events' : state === 'error' ? 'No upcoming campus events' : 'No upcoming events yet'}</h3>
+                {filtering ? (
                   <button type="button" className="btn btn--outline" onClick={() => {
                     setMode('All');
                     setWhere('All');
@@ -165,7 +244,7 @@ export default function EventsBrowser({
           )}
         </>
       ) : (
-        <Calendar events={filtered} today={today} wide selected={selectedDate} onSelect={setSelectedDate} />
+        <Calendar events={upcoming} today={today} wide selected={selectedDate} onSelect={setSelectedDate} />
       )}
     </>
   );
