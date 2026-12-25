@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState, type ReactNode } from 'react';
-import type { CampusEvent, EventCategory } from '@/lib/types';
+import type { CampusEvent, EventCategory, ExternalEvent } from '@/lib/types';
 import { typeColors, weekdayStripe } from '@/lib/colors';
 import { MONTHS, MONTHS_SHORT, eventDays, formatShort, parseDate, sameDay, toISO } from '@/lib/dates';
 import { ChevronLeft, ChevronRight, Sparkle } from './icons';
@@ -10,8 +10,10 @@ import { ChevronLeft, ChevronRight, Sparkle } from './icons';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MAX_CHIPS = 2;
 
+type CalendarEvent = CampusEvent | ExternalEvent;
+
 type Props = {
-  events: CampusEvent[];
+  events: CalendarEvent[];
   /** YYYY-MM-DD, used to mark today and pick the starting month */
   today: string;
   /** When set, days are buttons and clicking one reports its date (or null to clear). */
@@ -31,7 +33,7 @@ export default function Calendar({ events, today, selected = null, onSelect, wid
 
   // Map each calendar day to the events on it.
   const byDay = useMemo(() => {
-    const map = new Map<string, CampusEvent[]>();
+    const map = new Map<string, CalendarEvent[]>();
     for (const e of events) {
       for (const d of eventDays(e)) {
         const key = toISO(d);
@@ -160,9 +162,14 @@ export default function Calendar({ events, today, selected = null, onSelect, wid
           {(byDay.get(selected) ?? []).length ? (byDay.get(selected) ?? []).map((event) => (
             <article key={event.id} className="calendar__selected-event" style={{ background: typeColors[event.category].bg }}>
               <strong title={event.title}>
-                {event.type === 'hackathon'
-                  ? <Link href={`/events/${event.id}`} className="event-card__title-link">{event.title}</Link>
-                  : event.title}
+                {event.type === 'external' ? (
+                  <a href={event.sourceUrl} target="_blank" rel="noopener noreferrer" className="event-card__title-link">
+                    {event.title} · {event.source} <span aria-hidden="true">↗</span>
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ) : event.type === 'hackathon' ? (
+                  <Link href={`/events/${event.id}`} className="event-card__title-link">{event.title}</Link>
+                ) : event.title}
               </strong>
               <span className="calendar__selected-type">{event.category}</span>
             </article>
