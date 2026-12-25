@@ -116,3 +116,10 @@ Client configuration and session management are in `lib/firebase.ts` and `proxy.
 ## Third-party notices
 
 - Paper Shaders (`@paper-design/shaders-react` and `@paper-design/shaders`) version 0.0.82 is Copyright 2026 Paper and licensed under the Apache License, Version 2.0. The installed packages include the full license and attribution notice in their `LICENSE` and `NOTICE` files.
+
+### Live Events sources
+
+The Events tab also reads the [Brabble hackathon directory](https://brabble.ai/hackathons)
+via its public RSS feed, cached for at least an hour. These listings show application
+deadlines, not event dates, so they appear only in List view. See the provider's linked
+listing for current details. No Gemini key is required for the RSS feed.

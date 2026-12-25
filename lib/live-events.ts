@@ -144,9 +144,81 @@ async function discover(key: string, today: string): Promise<Provider> {
   return { listings, partial: verified.size < sources.size };
 }
 
+const brabbleFeed = 'https://brabble.ai/rss/hackathons.xml';
+const brabbleDirectory = 'https://brabble.ai/hackathons';
+const brabblePlatforms = new Map([
+  ['devpost', 'Devpost'],
+  ['internshala', 'Internshala'],
+  ['unstop', 'Unstop'],
+  ['devfolio', 'Devfolio'],
+  ['hackerearth', 'HackerEarth'],
+  ['dorahacks', 'DoraHacks'],
+  ['mlh', 'MLH'],
+]);
+
+// Read just the flat RSS fields we use. No XML entity definitions, HTML rendering, or URL follow-ups.
+function rssText(item: string, tag: string): string {
+  const field = new RegExp('<' + tag + '>([\\s\\S]*?)</' + tag + '>', 'i').exec(item)?.[1]?.trim() ?? '';
+  return field.replace(/^<!\[CDATA\[([\s\S]*)\]\]>$/, '$1')
+    .replace(/&(amp|lt|gt|quot|apos|#\d{1,7}|#x[\da-f]{1,6});/gi, (match, entity: string) => {
+      const named: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+      if (entity[0] !== '#') return named[entity.toLowerCase()] ?? match;
+      const hex = entity[1]?.toLowerCase() === 'x';
+      const point = Number.parseInt(entity.slice(hex ? 2 : 1), hex ? 16 : 10);
+      return point > 0 && point <= 0x10ffff && !(point >= 0xd800 && point <= 0xdfff)
+        ? String.fromCodePoint(point) : '';
+    }).trim();
+}
+
+async function fetchHackathonDeadlines(): Promise<Provider> {
+  const response = await fetch(brabbleFeed, {
+    next: { revalidate: 3600 }, redirect: 'error', signal: AbortSignal.timeout(6_000),
+  });
+  if (!response.ok) throw new Error('Hackathon feed unavailable');
+  const xml = await response.text();
+  if (xml.length > 1_000_000 || /<!DOCTYPE|<!ENTITY/i.test(xml)
+      || !/<rss(?:\s|>)/i.test(xml) || !/<channel(?:\s|>)/i.test(xml)
+      || !/<\/channel>\s*<\/rss>\s*$/i.test(xml)) throw new Error('Invalid hackathon RSS');
+  const listings: Listing[] = [];
+  for (const [, item] of xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)) {
+    if (rssText(item, 'category').toUpperCase() !== 'HACKATHON') continue;
+    const title = rssText(item, 'title');
+    const sourceUrl = rssText(item, 'link');
+    const platform = /^https:\/\/brabble\.ai\/s\/([a-z0-9]+)-[a-z0-9][a-z0-9_-]{0,200}\/?$/i.exec(sourceUrl)?.[1];
+    if (!label(title) || !platform || /[<>]/.test(title)) continue;
+    const description = rssText(item, 'description');
+    // pubDate is an application deadline in this feed, not the date the event takes place.
+    const rawDeadline = rssText(item, 'pubDate');
+    if (!/^(?:[A-Za-z]{3}, )?\d{1,2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2} (?:GMT|UT|UTC|[+-]\d{4})$/.test(rawDeadline)) continue;
+    const deadline = Date.parse(rawDeadline);
+    if (!Number.isFinite(deadline)) continue;
+    const tail = description.split(' - ').at(-1)?.trim() ?? '';
+    const place = tail.match(/^In person:\s*(.+)$/i)?.[1]?.trim();
+    const online = /^online$/i.test(tail);
+    if (!online && (!place || !label(place) || !/\bPune\b/i.test(place) || /[<>]/.test(place))) continue;
+    listings.push({
+      title, category: 'Hackathon', mode: online ? 'Online' : 'Offline',
+      place: online ? 'Online' : place!,
+      start: campusDate.format(deadline), deadlineAt: new Date(deadline).toISOString(),
+      source: 'Brabble', sourceUrl, attributionUrl: brabbleDirectory,
+      sourcePlatform: brabblePlatforms.get(platform.toLowerCase()),
+    });
+  }
+  return { listings };
+}
+
+let brabbleCache: { expires: number; data: Promise<Provider> } | undefined;
+
+function hackathonDeadlines(): Promise<Provider> {
+  if (brabbleCache && Date.now() < brabbleCache.expires) return brabbleCache.data;
+  const data = fetchHackathonDeadlines();
+  brabbleCache = { expires: Date.now() + 60 * 60_000, data };
+  return data;
+}
+
 async function refresh(today: string): Promise<LiveEventFeed | null> {
   const key = process.env.GEMINI_API_KEY?.trim();
-  const providers = [contests(), meetups()];
+  const providers = [contests(), meetups(), hackathonDeadlines()];
   if (key) providers.push(discover(key, today));
   const results = await Promise.allSettled(providers);
   if (results.every(r => r.status === 'rejected')) return null;
@@ -156,10 +228,10 @@ async function refresh(today: string): Promise<LiveEventFeed | null> {
     if (result.status === 'rejected') continue;
     for (const listing of result.value.listings) {
       const { start, end = start } = listing;
-      if (end < today || end < start || Date.parse(end) - Date.parse(start) > 14 * day
+      if ((listing.deadlineAt && Date.parse(listing.deadlineAt) <= Date.now()) || end < today || end < start || Date.parse(end) - Date.parse(start) > 14 * day
           || Date.parse(start) - Date.parse(today) > 180 * day) continue;
       const title = listing.title.trim().replace(/\s+/g, ' ');
-      const identity = start + ':' + title.normalize('NFKC').toLowerCase();
+      const identity = (listing.deadlineAt ? 'deadline:' + listing.sourceUrl : start + ':' + title.normalize('NFKC').toLowerCase());
       if (seen.has(identity)) continue;
       seen.add(identity);
       const id = 'live-' + createHash('sha256').update(identity).digest('hex').slice(0, 20);
@@ -168,7 +240,7 @@ async function refresh(today: string): Promise<LiveEventFeed | null> {
   }
   events.sort((a, b) => a.start.localeCompare(b.start));
   return {
-    events: events.slice(0, 32), updatedAt: new Date().toISOString(),
+    events: events.slice(0, 64), updatedAt: new Date().toISOString(),
     partial: results.some(r => r.status === 'rejected' || r.value.partial),
   };
 }
@@ -178,11 +250,18 @@ let cached: { date: string; expires: number; data: Promise<LiveEventFeed | null>
 
 export function liveEvents(): Promise<LiveEventFeed | null> {
   const today = todayISO();
-  if (cached && cached.date === today && Date.now() < cached.expires) return cached.data;
+  if (cached && cached.date === today && Date.now() < cached.expires) return cached.data.then(withoutClosedDeadlines);
   const data = refresh(today);
   cached = { date: today, expires: Date.now() + 30 * 60_000, data };
   void data.then(feed => {
     if (cached?.data === data && (!feed || feed.partial)) cached.expires = Date.now() + 60_000;
   });
-  return data;
+  return data.then(withoutClosedDeadlines);
+}
+
+function withoutClosedDeadlines(feed: LiveEventFeed | null): LiveEventFeed | null {
+  if (!feed) return null;
+  const now = Date.now();
+  const events = feed.events.filter(event => !event.deadlineAt || Date.parse(event.deadlineAt) > now);
+  return events.length === feed.events.length ? feed : { ...feed, events };
 }

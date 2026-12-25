@@ -46,6 +46,10 @@ export type ExternalEvent = Pick<CampusEvent,
   type: 'external';
   source: string;
   sourceUrl: string;
+  /** ISO timestamp when only the application deadline is known; start is for list sorting, not scheduling. */
+  deadlineAt?: string;
+  attributionUrl?: string;
+  sourcePlatform?: string;
 };
 
 export type LiveEventFeed = {

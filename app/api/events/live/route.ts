@@ -8,6 +8,6 @@ export async function GET() {
     });
   }
   return Response.json(feed, {
-    headers: { 'Cache-Control': feed.partial ? 'no-store' : 'public, max-age=0, s-maxage=300' },
+    headers: { 'Cache-Control': feed.partial || feed.events.some(event => event.deadlineAt) ? 'no-store' : 'public, max-age=0, s-maxage=300' },
   });
 }

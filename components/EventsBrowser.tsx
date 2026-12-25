@@ -124,7 +124,7 @@ export default function EventsBrowser({
       <div className={styles.summary}>
         {(upcoming.length > 0 || state === 'ready') && (
           <p className="count" aria-live="polite">
-            <strong>{upcoming.length}</strong> {upcoming.length === 1 ? 'upcoming event' : 'upcoming events'}
+            <strong>{upcoming.length}</strong> {upcoming.some(e => e.type === 'external' && e.deadlineAt) ? (upcoming.length === 1 ? 'listing' : 'listings') : (upcoming.length === 1 ? 'upcoming event' : 'upcoming events')}
           </p>
         )}
         <div className={styles.status}>
@@ -173,7 +173,14 @@ export default function EventsBrowser({
                     </div>
                   )}
                   <div className="event-card__top">
-                    <EventDateBlock event={e} variant="card" />
+                    {e.type === 'external' && e.deadlineAt ? (
+                      <div className="date-block date-block--outlined">
+                        <div className="date-block__mon">Apply by</div>
+                        <time className="date-block__mon" dateTime={e.deadlineAt}>
+                          {checkedAt.format(new Date(e.deadlineAt))} IST
+                        </time>
+                      </div>
+                    ) : <EventDateBlock event={e} variant="card" />}
                     <div style={{ minWidth: 0 }}>
                       <h2 className="event-card__title">
                         {e.type === 'external' ? e.title : (
@@ -190,7 +197,12 @@ export default function EventsBrowser({
                   </div>
                   {e.type === 'external' ? (
                     <div className="event-card__foot">
-                      <span className={styles.source}>External listing</span>
+                      <span className={styles.source}>
+                        {e.attributionUrl ? (
+                          <>Source: <a href={e.attributionUrl} target="_blank" rel="noopener noreferrer">{e.source}</a>
+                            {e.sourcePlatform ? ' · via ' + e.sourcePlatform : ''}</>
+                        ) : 'External listing'}
+                      </span>
                       <a className={styles.action} href={e.sourceUrl} target="_blank" rel="noopener noreferrer">
                         View on {e.source} <span aria-hidden="true">↗</span>
                         <span className="sr-only"> for {e.title} (opens in a new tab)</span>
@@ -244,7 +256,12 @@ export default function EventsBrowser({
           )}
         </>
       ) : (
-        <Calendar events={upcoming} today={today} wide selected={selectedDate} onSelect={setSelectedDate} />
+        <>
+          {upcoming.some(e => e.type === 'external' && e.deadlineAt) && (
+            <p className={styles.source}>Application deadlines are shown in List view only.</p>
+          )}
+          <Calendar events={upcoming.filter(e => e.type !== 'external' || !e.deadlineAt)} today={today} wide selected={selectedDate} onSelect={setSelectedDate} />
+        </>
       )}
     </>
   );
