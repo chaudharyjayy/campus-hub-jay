@@ -39,6 +39,21 @@ export type CampusEvent = CampusEventBase & (
     }
 );
 
+// External listings never have CampusHub registration or attendance records.
+export type ExternalEvent = Pick<CampusEvent,
+  'id' | 'title' | 'start' | 'end' | 'category' | 'mode' | 'where' | 'place'
+> & {
+  type: 'external';
+  source: string;
+  sourceUrl: string;
+};
+
+export type LiveEventFeed = {
+  events: ExternalEvent[];
+  updatedAt: string;
+  partial: boolean;
+};
+
 export type NoticeboardCampusEvent = CampusEvent & {
   description: string;
   isPublished: boolean;
